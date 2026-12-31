@@ -36,12 +36,32 @@ async function snowmen(req, env, wall, id) {
     hat: num(d.hat, 0, 4) | 0, c1: num(d.c1, 0, 5) | 0, c2: num(d.c2, 0, 5) | 0 }, say), 201);
 }
 
+// 사진: 앱 안 브라우저에서 저장하거나 브라우저로 넘길 때만 10분 동안 맡아 둔다. 주소를 아는 사람만 볼 수 있다
+async function photo(req, wall, id) {
+  if (req.method === "GET" && id) {
+    const b = await wall.getPhoto(id);
+    if (!b) return json({ error: "사진 보관 시간이 지났어요." }, 404);
+    const dl = new URL(req.url).searchParams.has("dl");
+    return new Response(b, { headers: { "content-type": "image/png", "cache-control": "no-store", "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex", "content-disposition": (dl ? "attachment" : "inline") + '; filename="2027-wish.png"' } });
+  }
+  if (req.method !== "POST" || id) return json({ error: "잘못된 요청이에요." }, 405);
+  if (+(req.headers.get("content-length") || 0) > 4e6) return json({ error: "사진이 너무 커요." }, 413);
+  const b = await req.arrayBuffer(), h = new Uint8Array(b, 0, Math.min(8, b.byteLength));
+  if (b.byteLength > 4e6) return json({ error: "사진이 너무 커요." }, 413);
+  if ([137, 80, 78, 71, 13, 10, 26, 10].some((v, i) => h[i] !== v)) return json({ error: "사진만 맡길 수 있어요." }, 400);
+  const r = await wall.putPhoto(b, req.headers.get("cf-connecting-ip") || "local");
+  return r ? json({ id: r }, 201) : json({ error: "조금 천천히 찍어 주세요. 1분 뒤에 다시 할 수 있어요." }, 429);
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const wall = env.WALL.get(env.WALL.idFromName("2027"));
     const man = url.pathname.match(/^\/api\/snowmen(?:\/([a-z0-9-]+))?$/);
     if (man) return snowmen(req, env, wall, man[1]);
+    const pic = url.pathname.match(/^\/api\/photo(?:\/([a-z0-9-]+))?$/);
+    if (pic) return photo(req, wall, pic[1]);
     const m = url.pathname.match(/^\/api\/wishes(?:\/([a-z0-9-]+))?$/);
     if (!m) return json({ error: "없는 주소예요." }, 404);
 
@@ -82,6 +102,30 @@ export class Wall extends DurableObject {
     ctx.storage.sql.exec(
       "CREATE TABLE IF NOT EXISTS snowmen (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE, look TEXT, say TEXT, key TEXT)"
     );
+  }
+  // 한 줄에 2MB까지만 들어가서 1MB씩 나눠 담고, 10분이 지나면 지운다
+  putPhoto(buf, ip) {
+    if (!this.allow("photo " + ip, 6)) return null;
+    const sql = this.ctx.storage.sql, id = crypto.randomUUID(), now = Date.now();
+    sql.exec("CREATE TABLE IF NOT EXISTS photos (id TEXT, i INTEGER, at INTEGER, data BLOB, PRIMARY KEY (id, i))");
+    sql.exec("DELETE FROM photos WHERE at < ?", now - 6e5);
+    if (sql.exec("SELECT COUNT(DISTINCT id) AS n FROM photos").one().n >= 100) return null;
+    for (let i = 0; i * 1e6 < buf.byteLength; i++) sql.exec("INSERT INTO photos VALUES (?, ?, ?, ?)", id, i, now, buf.slice(i * 1e6, (i + 1) * 1e6));
+    this.ctx.storage.setAlarm(now + 61e4);
+    return id;
+  }
+  getPhoto(id) {
+    try {
+      const a = this.ctx.storage.sql.exec("SELECT data FROM photos WHERE id = ? AND at > ? ORDER BY i", id, Date.now() - 6e5).toArray();
+      if (!a.length) return null;
+      const out = new Uint8Array(a.reduce((n, r) => n + r.data.byteLength, 0));
+      let at = 0;
+      for (const r of a) { out.set(new Uint8Array(r.data), at); at += r.data.byteLength; }
+      return out.buffer;
+    } catch { return null; }
+  }
+  alarm() {
+    this.ctx.storage.sql.exec("DELETE FROM photos WHERE at < ?", Date.now() - 6e5);
   }
   list() {
     // 목록은 메모리에 두고, 글이 바뀔 때만 다시 읽는다 (무료 한도 절약)

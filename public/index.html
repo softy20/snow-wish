@@ -169,7 +169,9 @@ async function share(){if(navigator.share&&matchMedia('(pointer:coarse)').matche
   try{await navigator.clipboard.writeText(SITE);note('링크를 복사했어요. 친구에게 붙여 넣어 보세요.')}catch{note('이 링크를 친구에게 보내 주세요: '+SITE)}}
 $('share').onclick=share;
 // 사진찍기: 캔버스 풍경 위에 카운트다운, 내려오는 소원, 말풍선을 그대로 옮겨 그리고 아래에 이름과 주소를 적는다
-function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?150:110,k=tall?Math.min(PW/W,(1920-FH)/G):PW/W,PH=tall?1920:Math.round(G*k)+FH,p=mk(),d=p.getContext('2d'),ox=(PW-W*k)/2,oy=(PH-FH-G*k)/2,bx=box.getBoundingClientRect();p.width=PW;p.height=PH;
+// 사이트 주소(SITE)를 담은 QR 코드. 한 줄을 16진수 하나로 적었다
+const QR='1fc247e7f,104835841,175671c5d,175e06b5d,1752f9c5d,105806741,1fd55557f,1b13e00,17c68a77c,72b8f36f,ecff94d6,143bbd25f,37071dbb,48d2c167,141798d2,193ba4eec,10f3f96b1,138a97eed,d79f48b6,1d2231e3f,1de8c6b9a,142e39f41,13674a13a,15a053eef,14fc8a5f1,114b117,1fc9b8756,10510f31d,175873dfb,175ca409d,175df1a6c,104920a9c,1fddb83aa'.split(',').map(h=>BigInt('0x'+h).toString(2).padStart(33,'0'));
+function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?304:262,k=tall?Math.min(PW/W,(1920-FH)/G):PW/W,PH=tall?1920:Math.round(G*k)+FH,p=mk(),d=p.getContext('2d'),ox=(PW-W*k)/2,oy=(PH-FH-G*k)/2,bx=box.getBoundingClientRect();p.width=PW;p.height=PH;
   d.fillStyle='#000';d.fillRect(0,0,PW,PH);d.save();d.beginPath();d.rect(ox,oy,W*k,G*k);d.clip();d.translate(ox,oy);d.scale(k,k);d.imageSmoothingQuality='high';d.drawImage(cv,0,0,W,H);
   const put=(e,al,frame)=>{const R0=e.getBoundingClientRect(),st=getComputedStyle(e);if(al<.03||!R0.width||R0.top-bx.top>G)return;d.globalAlpha=al;const X=R0.left-bx.left,Y=R0.top-bx.top;if(frame){d.fillStyle=frame==='say'?'#000':'#000a';d.fillRect(X,Y,R0.width,R0.height);if(frame==='say'){d.strokeStyle='#ffe9b0';d.lineWidth=1;d.strokeRect(X+.5,Y+.5,R0.width-1,R0.height-1);const t=parseFloat(e.style.getPropertyValue('--t'))||20;d.beginPath();d.moveTo(X+t-6,Y+R0.height-1);d.lineTo(X+t,Y+R0.height+6);d.lineTo(X+t+6,Y+R0.height-1);d.fill();d.stroke()}}
     d.font=`${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;d.fillStyle=st.color;d.textAlign='left';d.textBaseline='alphabetic';if(!frame){d.shadowColor='#000';d.shadowBlur=10*k}
@@ -177,20 +179,35 @@ function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?150:110,k=tall?Math
       for(let i=0;i<n.length;i++){rg.setStart(n,i);rg.setEnd(n,i+1);const q=rg.getClientRects()[0];if(!q||!q.width){continue}if(top===null||Math.abs(q.top-top)>4){flush();line='';top=q.top;lx=q.left-bx.left;lr=q}line+=n.data[i]}flush()}
     d.shadowBlur=0;d.shadowColor='#0000';d.globalAlpha=1};
   const co=+getComputedStyle($('count')).opacity;put($('dday'),co);put($('sub'),co);if(!field.on)for(const f of flakes){if(f.mine)f.el.textContent=f.t;put(f.el,f.mine?1:+getComputedStyle(f.el).opacity,'w')}for(const m of men)if(m.el&&field.on)put(m.el,1,'say');
-  d.restore();const z=tall?46:38;d.textAlign='center';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText('너도 소원 빌러 와!',PW/2,PH-FH+z*1.25);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.62)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),PW/2,PH-FH+z*2.35);
+  d.restore();const z=tall?54:46,u=tall?6:5,qs=(QR.length+8)*u,qx=PW-qs-(tall?44:48),qy=PH-qs-(tall?32:26),mid=qy+qs/2;
+  d.fillStyle='#ffe9b0';d.fillRect(qx,qy,qs,qs);d.fillStyle='#000';QR.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')d.fillRect(qx+(x+4)*u,qy+(y+4)*u,u,u)}));
+  d.textAlign='left';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText('너도 소원 빌러 와!',tall?52:56,mid-2);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.55)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),tall?54:58,mid+z*.85);
   return p.toDataURL('image/png')}
 let pic=null;
+// 카카오톡이나 인스타그램 안에서 열린 화면은 파일 저장과 공유를 막는다. 사진을 서버에 10분만 맡겨서
+// 일반 주소로 내려받게 하고, 자랑하기는 휴대폰 브라우저로 넘어가 이어서 한다
+const inApp=!window.claude?.use&&/KAKAOTALK|Instagram|FBA[NV]|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
+async function lend(p){const f=await fetch('/api/photo',{method:'POST',headers:{'content-type':p.file.type},body:p.file}),j=await f.json();if(!f.ok||!j.id)throw Error(j.error||'');return j.id}
+const lent=()=>pic.up??=lend(pic).catch(e=>{pic.up=null;throw e});
+function showPic(file,src){if(pic)URL.revokeObjectURL(pic.url);pic={file,url:URL.createObjectURL(file)};$('picimg').src=src||pic.url;$('picdl').href=pic.url;$('picmsg').textContent='';if(!$('pic').open)$('pic').showModal();$('picgo').focus({preventScroll:true})}
+function outside(id){const u=location.origin+'/?photo='+id,ua=navigator.userAgent;
+  if(/KAKAOTALK/i.test(ua))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);
+  else if(/Android/i.test(ua))location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+  else return false;return true}
+// 브라우저로 넘어왔으면 맡겨 둔 사진을 찾아서 다시 보여 준다
+{const id=new URLSearchParams(location.search).get('photo');if(id&&/^[a-z0-9-]+$/.test(id)&&!window.claude?.use){window.__fromPhoto=true;history.replaceState(null,'',location.pathname+location.hash);
+  fetch('/api/photo/'+id).then(f=>f.ok?f.blob():Promise.reject()).then(b=>{showPic(new File([b],'2027-새해-소원.png',{type:'image/png'}));$('pich').textContent='이제 자랑할 수 있어요';$('picmsg').textContent='아래 자랑하기를 누르고 스토리나 카카오톡을 골라 주세요.'}).catch(()=>note('사진 보관 시간이 지났어요. 다시 찍어 주세요.'))}}
 function snap(){let u;try{u=photo()}catch{return note('사진을 만들지 못했어요. 화면 캡처로 찍어 주세요.')}
   if(!calm){const e=document.createElement('div');e.id='flash';document.body.append(e);setTimeout(()=>e.remove(),500)}
-  const raw=atob(u.split(',')[1]),by=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)by[i]=raw.charCodeAt(i);if(pic)URL.revokeObjectURL(pic.url);const file=new File([by],'2027-새해-소원.png',{type:'image/png'});pic={file,url:URL.createObjectURL(file)};
-  $('picimg').src=u;$('picdl').href=pic.url;$('picmsg').textContent='';if(!$('pic').open)$('pic').showModal();$('picgo').focus({preventScroll:true})}
+  const raw=atob(u.split(',')[1]),by=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)by[i]=raw.charCodeAt(i);$('pich').textContent='찰칵! 캡처됐어요';showPic(new File([by],'2027-새해-소원.png',{type:'image/png'}),u);if(inApp)lent().catch(()=>{})}
 // 자랑하기: 휴대폰은 공유 창(인스타 스토리, 카카오톡), 컴퓨터는 사진을 복사해서 붙여 넣기
 async function brag(){const say=t=>{$('picmsg').textContent=t},touch=matchMedia('(pointer:coarse)').matches;
   if(touch&&navigator.canShare?.({files:[pic.file]})){let link=null;try{link=navigator.clipboard?.writeText(SITE).then(()=>true,()=>false)}catch{}
     try{await navigator.share({files:[pic.file]});say(await link?'사이트 링크도 복사해 뒀어요. 스토리 링크 스티커에 붙여 넣어 보세요.':'자랑해 줘서 고마워요!');return}catch(e){if(e.name==='AbortError')return}}
+  if(inApp){say('브라우저로 넘어가서 이어서 할게요.');try{if(outside(await lent()))return}catch(e){return say(why(e,'사진을 넘기지 못했어요. 다시 눌러 주세요.'))}}
   if(!touch)try{await navigator.clipboard.write([new ClipboardItem({'image/png':pic.file})]);return say('사진을 복사했어요. 카카오톡 채팅창에 붙여 넣어 보세요.')}catch{}
   say(touch?'이 앱에서는 바로 못 보내요. 사진을 길게 눌러 저장한 다음 올려 주세요.':'사진을 복사하지 못했어요. 다운로드해서 올려 주세요.')}
-$('shot').onclick=snap;$('picgo').onclick=brag;$('picdl').addEventListener('click',()=>{$('picmsg').textContent='사진을 저장했어요.'});$('picx').onclick=()=>$('pic').close();$('pic').onclick=e=>{if(e.target===$('pic'))$('pic').close()};
+$('shot').onclick=snap;$('picgo').onclick=brag;$('picdl').addEventListener('click',async e=>{const say=t=>{$('picmsg').textContent=t};if(!inApp)return say('사진을 저장했어요.');e.preventDefault();say('사진을 준비하는 중이에요.');try{const id=await lent();location.href=`/api/photo/${id}?dl=1`;say('다운로드를 시작했어요. 안 되면 자랑하기를 눌러 브라우저에서 받아 주세요.')}catch(x){say(why(x,'사진을 준비하지 못했어요. 다시 눌러 주세요.'))}});$('picx').onclick=()=>$('pic').close();$('pic').onclick=e=>{if(e.target===$('pic'))$('pic').close()};
 async function undoLast(){if(!last)return;const l=last;last=null;try{await store.del(l.id,l.key);forget(l.id);flakes.filter(f=>f.id===l.id).forEach(drop);note('방금 보낸 한 마디를 지웠어요.')}catch{last=l;note('지우지 못했어요.',1)}}
 
 /* ---------- 내가 쓴 글: 지울 때 쓰는 key를 이 브라우저가 기억한다 ---------- */
@@ -754,7 +771,7 @@ const cards=()=>[['소원 뿌리기','소원을 적어 뿌리면 눈처럼 내�
 ['카운트다운',''+(Date.now()<NY?'자정이 되면 불꽃놀이가 시작돼요.':Date.now()<NY+864e5?'새해예요! 오늘 하루 종일 불꽃놀이가 이어져요.':'설날까지 남은 시간을 알려 줘요.'),()=>{snow(16);[[70,62,46,'#ff7a6b'],[276,56,50,'#7fb8ff'],[176,46,34,'#ffd84d'],[318,134,22,'#8fe6a8'],[226,24,18,'#ff9ad8'],[30,140,22,'#ffe9b0']].forEach(([x,y,r,k],n)=>{glow(x,y,r*1.2,k+'33');for(let q=1;q<=4;q++){const m=5+q*4;for(let i=0;i<m;i++){const a=i/m*T+q*.3;c.globalAlpha=.35+q*.16;c.fillStyle=k;c.fillText('.+*#'[q-1],x+Math.cos(a)*r*q/4,y+Math.sin(a)*r*q/4)}}c.globalAlpha=1});c.font='800 8.6px "JetBrains Mono",monospace';c.fillStyle='#000';c.fillRect(19*cw,14*ch,26*cw,8*ch);glow(173,125,80,'#ffd97a33');word('2027',20.5,15.5,'#ffe08a');ascii(floor)}]];
 let n=0;const show=i=>{n=i;const[t,p,d]=cards()[i];c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,w,h);c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';d();$('ht').textContent=t;$('hp').textContent=p;D.classList.toggle('last',i===4);$('next').textContent=i===4?'확인했어요':'다음';document.querySelector('#help .dots').innerHTML=cards().map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')};
 // '확인했어요'나 '건너뛰기'를 누르면 이 브라우저에서는 다시 저절로 뜨지 않는다
-const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},done=()=>{try{localStorage.setItem(KEY,'1')}catch{}D.close()};
+const FROM=window.__fromPhoto;const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},done=()=>{try{localStorage.setItem(KEY,'1')}catch{}D.close()};
 const near=()=>{const t=Date.now()-NY;return t>-6e4&&t<9e4};let own=false;
 async function openHelp(auto){try{await Promise.race([document.fonts.load('12px Galmuri11','복'),new Promise(r=>setTimeout(r,1500))])}catch{}if(D.open||auto&&(near()||document.querySelector('dialog[open]')))return;own=auto;show(0);D.showModal();$('ht').focus({preventScroll:true})}
 $('next').onclick=()=>n<4?show(n+1):done();$('skip').onclick=done;$('ask').onclick=()=>openHelp(false);
@@ -762,7 +779,7 @@ let sx=null;D.onpointerdown=e=>{sx=[e.clientX,e.clientY]};D.onpointerup=e=>{if(!
 D.addEventListener('keydown',e=>{const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(4,n+k)))}});
 // 저절로 뜬 도움말이 자정 카운트다운을 가리지 않게 한다
 setInterval(()=>{if(D.open&&own&&near())D.close()},1000);
-if(!seen()&&location.hash!=='#manage')setTimeout(()=>openHelp(true),900);
+if(!seen()&&location.hash!=='#manage'&&!FROM)setTimeout(()=>openHelp(true),900);
 })()
 </script>
 </body></html>
