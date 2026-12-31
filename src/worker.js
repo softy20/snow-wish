@@ -80,7 +80,7 @@ export class Wall extends DurableObject {
   list() {
     // 목록은 메모리에 두고, 글이 바뀔 때만 다시 읽는다 (무료 한도 절약)
     return this.cache ??= { wishes: this.ctx.storage.sql.exec("SELECT id, t, dest AS 'to' FROM wishes ORDER BY n DESC LIMIT 300").toArray(),
-      men: this.ctx.storage.sql.exec("SELECT id, look, say FROM snowmen ORDER BY n DESC LIMIT 12").toArray()
+      men: this.ctx.storage.sql.exec("SELECT id, look, say FROM snowmen ORDER BY n DESC LIMIT 40").toArray()
         .map((r) => ({ ...JSON.parse(r.look), id: r.id, say: r.say })) };
   }
   allow(who, max) {
