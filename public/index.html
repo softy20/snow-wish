@@ -117,9 +117,12 @@ dialog::backdrop{background:#000b}
 #read{position:absolute;z-index:300;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 48px));padding:46px 26px 18px;background:radial-gradient(circle at 50% 22px,#000 6px,#b98a3e 7px,#b98a3e 11px,#0000 12px),#f7efd9;color:#33271a;clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%,0 34px);cursor:default;user-select:text;-webkit-user-select:text}
 #readto{margin:0;font-size:14px;color:#8a5a1e}#readt{margin:6px 0 14px;font-size:20px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}#read .rb{display:flex;justify-content:space-between;gap:16px}#readd{color:#a8321f}#readx,#readd{padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #ghint,#gempty{position:absolute;z-index:200;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));margin:0;padding:4px 12px;background:#000;font-size:14px;color:#ffe9b0;white-space:nowrap;pointer-events:none}#gempty{bottom:46%}
+#gact{position:absolute;z-index:200;right:max(16px,3vw);bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:18px;pointer-events:none}#gact button{pointer-events:auto;display:flex;align-items:center;gap:5px;padding:0 6px;background:#000;font-size:15px;color:#ffe9b0;white-space:nowrap}#gact span{text-decoration:underline;text-underline-offset:5px}#gact svg{flex:none;fill:currentColor;shape-rendering:crispEdges}
+#gsay{position:absolute;z-index:210;left:50%;transform:translateX(-50%);bottom:64px;margin:0;padding:8px 14px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;background:#000;border:1px solid #ffe9b0;font-size:14px;color:#ffe9b0;pointer-events:none}#gsay:empty{display:none}
+@media(max-width:600px){#gact{left:8px;right:8px;justify-content:space-between}#gact button{font-size:13px;gap:4px}#ghint{font-size:13px;padding:4px 6px}}@media(max-width:350px){#gact button{padding:0 2px}#ghint{font-size:12px;letter-spacing:-.4px}}
 </style>
 <dialog id="grove" aria-labelledby="gt"><canvas id="gtree" aria-hidden="true"></canvas><header><div><h2 id="gt" class="px">소원나무</h2><p id="gcount"></p></div><div><button id="glist" type="button">목록으로 보기</button><button id="gback" type="button">돌아가기</button></div></header>
-<div id="tags"></div><p id="gempty" hidden>첫 한 마디를 남기면 여기에 달려요</p><p id="ghint">← 끌어서 나무 돌리기 →</p>
+<div id="tags"></div><p id="gempty" hidden>첫 한 마디를 남기면 여기에 달려요</p><p id="ghint">← 끌어서 나무 돌리기 →</p><div id="gact"></div><p id="gsay" role="status"></p>
 <div id="read" hidden><p id="readto"></p><p id="readt" class="px"></p><div class="rb"><button id="readx" type="button">닫기</button><button id="readd" type="button" hidden>지우기</button></div></div></dialog>
 <style>
 #sure{width:min(348px,calc(100vw - 32px));padding:22px 20px 18px;border:1px solid #ffe9b0;background:#000;color:#eaf6ff}#sure::backdrop{background:#000000a6}
@@ -162,7 +165,7 @@ async function connect(){
 }
 let known=-1;
 function got(a){if(known>=0){const old=new Set(wishes.map(w=>w.id));fresh=[...fresh,...a.filter(w=>!old.has(w.id)&&!fresh.some(x=>x.id===w.id)).reverse()].slice(-12)}const first=known<0;wishes=a;const b=Math.min(5,Math.floor(a.length/10));if(known>=0&&b>known)note(`한 마디가 ${b*10}개 모여서 복주머니가 생겼어요.`,last);known=b;if(first&&!calm)seed();if($('dlg').open)list();if($('grove').open)label();if(calm){still();sl=signLevel(Date.now());trim(9);stamp();paint(0,0)}}
-const note=(s,undo)=>{$('note').textContent=s;if(undo){const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=undoLast;const c=document.createElement('button');c.type='button';c.textContent='자랑하기';c.onclick=snap;$('note').append(' ',b,' ',c)}};
+let gsayT=0;const note=(s,undo)=>{if($('grove').open){$('gsay').textContent=s;clearTimeout(gsayT);gsayT=setTimeout(()=>{$('gsay').textContent=''},4000)}$('note').textContent=s;if(undo){const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=undoLast;const c=document.createElement('button');c.type='button';c.textContent='자랑하기';c.onclick=snap;$('note').append(' ',b,' ',c)}};
 // 사이트 링크만 공유한다. 내가 쓴 글은 넣지 않는다
 const SITE='https://snow-wish.luminous-u-8.workers.dev/';
 async function share(){if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'2027 새해 소원 빌기',text:'소원을 빌며 새해를 맞이해요',url:SITE});return}catch(e){if(e.name==='AbortError')return}}
@@ -171,6 +174,10 @@ $('share').onclick=share;
 // 사진찍기: 캔버스 풍경 위에 카운트다운, 내려오는 소원, 말풍선을 그대로 옮겨 그리고 아래에 이름과 주소를 적는다
 // 사이트 주소(SITE)를 담은 QR 코드. 한 줄을 16진수 하나로 적었다
 const QR='1fc247e7f,104835841,175671c5d,175e06b5d,1752f9c5d,105806741,1fd55557f,1b13e00,17c68a77c,72b8f36f,ecff94d6,143bbd25f,37071dbb,48d2c167,141798d2,193ba4eec,10f3f96b1,138a97eed,d79f48b6,1d2231e3f,1de8c6b9a,142e39f41,13674a13a,15a053eef,14fc8a5f1,114b117,1fc9b8756,10510f31d,175873dfb,175ca409d,175df1a6c,104920a9c,1fddb83aa'.split(',').map(h=>BigInt('0x'+h).toString(2).padStart(33,'0'));
+// 사진 아래쪽에 문구와 주소, QR 코드를 적는다
+function caption(d,PW,PH,tall){const z=tall?54:46,u=tall?6:5,qs=(QR.length+8)*u,qx=PW-qs-(tall?44:48),qy=PH-qs-(tall?32:26),mid=qy+qs/2;
+  d.fillStyle='#ffe9b0';d.fillRect(qx,qy,qs,qs);d.fillStyle='#000';QR.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')d.fillRect(qx+(x+4)*u,qy+(y+4)*u,u,u)}));
+  d.textAlign='left';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText('너도 소원 빌러 와!',tall?52:56,mid-2);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.55)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),tall?54:58,mid+z*.85);}
 function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?304:262,k=tall?Math.min(PW/W,(1920-FH)/G):PW/W,PH=tall?1920:Math.round(G*k)+FH,p=mk(),d=p.getContext('2d'),ox=(PW-W*k)/2,oy=(PH-FH-G*k)/2,bx=box.getBoundingClientRect();p.width=PW;p.height=PH;
   d.fillStyle='#000';d.fillRect(0,0,PW,PH);d.save();d.beginPath();d.rect(ox,oy,W*k,G*k);d.clip();d.translate(ox,oy);d.scale(k,k);d.imageSmoothingQuality='high';d.drawImage(cv,0,0,W,H);
   const put=(e,al,frame)=>{const R0=e.getBoundingClientRect(),st=getComputedStyle(e);if(al<.03||!R0.width||R0.top-bx.top>G)return;d.globalAlpha=al;const X=R0.left-bx.left,Y=R0.top-bx.top;if(frame){d.fillStyle=frame==='say'?'#000':'#000a';d.fillRect(X,Y,R0.width,R0.height);if(frame==='say'){d.strokeStyle='#ffe9b0';d.lineWidth=1;d.strokeRect(X+.5,Y+.5,R0.width-1,R0.height-1);const t=parseFloat(e.style.getPropertyValue('--t'))||20;d.beginPath();d.moveTo(X+t-6,Y+R0.height-1);d.lineTo(X+t,Y+R0.height+6);d.lineTo(X+t+6,Y+R0.height-1);d.fill();d.stroke()}}
@@ -179,9 +186,7 @@ function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?304:262,k=tall?Math
       for(let i=0;i<n.length;i++){rg.setStart(n,i);rg.setEnd(n,i+1);const q=rg.getClientRects()[0];if(!q||!q.width){continue}if(top===null||Math.abs(q.top-top)>4){flush();line='';top=q.top;lx=q.left-bx.left;lr=q}line+=n.data[i]}flush()}
     d.shadowBlur=0;d.shadowColor='#0000';d.globalAlpha=1};
   const co=+getComputedStyle($('count')).opacity;put($('dday'),co);put($('sub'),co);if(!field.on)for(const f of flakes){if(f.mine)f.el.textContent=f.t;put(f.el,f.mine?1:+getComputedStyle(f.el).opacity,'w')}for(const m of men)if(m.el&&field.on)put(m.el,1,'say');
-  d.restore();const z=tall?54:46,u=tall?6:5,qs=(QR.length+8)*u,qx=PW-qs-(tall?44:48),qy=PH-qs-(tall?32:26),mid=qy+qs/2;
-  d.fillStyle='#ffe9b0';d.fillRect(qx,qy,qs,qs);d.fillStyle='#000';QR.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')d.fillRect(qx+(x+4)*u,qy+(y+4)*u,u,u)}));
-  d.textAlign='left';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText('너도 소원 빌러 와!',tall?52:56,mid-2);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.55)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),tall?54:58,mid+z*.85);
+  d.restore();caption(d,PW,PH,tall);
   return p.toDataURL('image/png')}
 let pic=null;
 // 카카오톡이나 인스타그램 안에서 열린 화면은 파일 저장과 공유를 막는다. 사진을 서버에 10분만 맡겨서
@@ -197,8 +202,8 @@ function outside(id){const u=location.origin+'/?photo='+id,ua=navigator.userAgen
 // 브라우저로 넘어왔으면 맡겨 둔 사진을 찾아서 다시 보여 준다
 {const id=new URLSearchParams(location.search).get('photo');if(id&&/^[a-z0-9-]+$/.test(id)&&!window.claude?.use){window.__fromPhoto=true;history.replaceState(null,'',location.pathname+location.hash);
   fetch('/api/photo/'+id).then(f=>f.ok?f.blob():Promise.reject()).then(b=>{showPic(new File([b],'2027-새해-소원.png',{type:'image/png'}));$('pich').textContent='이제 자랑할 수 있어요';$('picmsg').textContent='아래 자랑하기를 누르고 스토리나 카카오톡을 골라 주세요.'}).catch(()=>note('사진 보관 시간이 지났어요. 다시 찍어 주세요.'))}}
-function snap(){let u;try{u=photo()}catch{return note('사진을 만들지 못했어요. 화면 캡처로 찍어 주세요.')}
-  if(!calm){const e=document.createElement('div');e.id='flash';document.body.append(e);setTimeout(()=>e.remove(),500)}
+function snap(){let u;try{u=$('grove').open?treePhoto():photo()}catch{return note('사진을 만들지 못했어요. 화면 캡처로 찍어 주세요.')}
+  if(!calm){const e=document.createElement('div');e.id='flash';($('grove').open?$('grove'):document.body).append(e);setTimeout(()=>e.remove(),500)}
   const raw=atob(u.split(',')[1]),by=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)by[i]=raw.charCodeAt(i);$('pich').textContent='찰칵! 캡처됐어요';showPic(new File([by],'2027-새해-소원.png',{type:'image/png'}),u);if(inApp)lent().catch(()=>{})}
 // 자랑하기: 휴대폰은 공유 창(인스타 스토리, 카카오톡), 컴퓨터는 사진을 복사해서 붙여 넣기
 async function brag(){const say=t=>{$('picmsg').textContent=t},touch=matchMedia('(pointer:coarse)').matches;
@@ -605,8 +610,8 @@ addEventListener('keydown',e=>{const d={ArrowLeft:[-26,0],ArrowRight:[26,0],Arro
 
 /* ---------- 소원나무: 한 마디가 종이 꼬리표로 달린다. 끌면 나무가 돌고, 많아지면 돌릴수록 새 꼬리표가 이어진다 ---------- */
 const gv=$('grove'),gc=$('gtree'),gq=gc.getContext('2d'),tags=$('tags'),wood={a:0,v:0,t:9,drag:null,pts:[],els:new Map(),key:'',spun:0};
-function growWood(){const w=gv.clientWidth,h=gv.clientHeight,k=Math.min(2,devicePixelRatio||1);gc.width=w*k;gc.height=h*k;gq.setTransform(k,0,0,k,0,0);
-  const small=w<600,R1=Math.min(w*(small?.47:.4),430),top=small?70:74,foot=h-(small?70:64);
+function growWood(shot){const w=shot?.w||gv.clientWidth,h=shot?.h||gv.clientHeight,k=shot?.k||Math.min(2,devicePixelRatio||1);gc.width=w*k;gc.height=h*k;gq.setTransform(k,0,0,k,0,0);
+  const small=shot?shot.small:w<600,R1=Math.min(w*(small?.47:.4),430),top=small?70:74,foot=h-(small?70:64);
   Object.assign(wood,{w,h,R:R1,top,foot,tw:small?92:116,step:(small?104:136)/R1,rowH:small?112:118,small});wood.rows=Math.max(2,Math.min(5,Math.floor((foot-top-110)/wood.rowH)));
   const P=[],cy=top+(foot-top)*.4,ry=(foot-top)*.46,rx=R1*1.12,add=(x,y,z,c)=>P.push([x,y,z,...c]),seg=(p,q,r,c)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),n=Math.ceil(L/3.5);for(let i=0;i<=n;i++){const t=i/n;for(let j=0;j<Math.max(1,r*1.6);j++){const f=rnd(P.length)*TURN,g=r*Math.sqrt(rnd(P.length+5));add(p[0]+(q[0]-p[0])*t+Math.cos(f)*g,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t+Math.sin(f)*g,c)}}};
   const bark=[176,112,66],dark=[132,80,48],fork=[0,foot-(foot-top)*.32,0];seg([0,foot-20,0],fork,small?9:13,bark);
@@ -626,7 +631,7 @@ function drawWood(t){const W1=wood.w,cx=W1/2,nxw=Math.ceil(W1/cw),nyw=Math.ceil(
   // 꼬리표와 끈
   const seen=new Set(),half=1.45/wood.step;for(const g of hang()){let d=((g.c-wood.a)%g.ring+g.ring*1.5)%g.ring-g.ring/2;if(Math.abs(d)>half)continue;const th=d*wood.step,z=Math.cos(th),sc=.5+.5*z,x=cx+Math.sin(th)*wood.R,y=wood.top+34+g.r*wood.rowH+(Math.abs(g.c)%2?wood.rowH*.42:0)+(1-z)*14,id=g.w.id;seen.add(id);
     let e=wood.els.get(id);if(!e){e=document.createElement('button');e.type='button';e.className='tag px';const s=document.createElement('small'),b=document.createElement('span');s.textContent=TO[g.w.to];b.textContent=g.w.t;e.append(s,b);e.setAttribute('aria-label',TO[g.w.to]+': '+g.w.t);e.style.width=wood.tw+'px';e.onclick=()=>{if(!wood.moved)readTag(g.w)};e.ph=rnd(id.charCodeAt(0)+id.charCodeAt(id.length-1)*7)*6;tags.append(e);wood.els.set(id,e)}
-    const tilt=calm?0:Math.sin(t*1.1+e.ph)*2.4+wood.v*3;e.style.transform=`translate(${x-wood.tw/2}px,${y}px) scale(${sc}) rotate(${cl(tilt,-14,14)}deg)`;e.style.zIndex=Math.round(z*100);const br=(.38+.62*z).toFixed(1);if(e.br!==br){e.br=br;e.style.filter=br>=1?'':`brightness(${br})`}e.tabIndex=z>.75?0:-1;
+    const tilt=calm?0:Math.sin(t*1.1+e.ph)*2.4+wood.v*3;e.style.transform=`translate(${x-wood.tw/2}px,${y}px) scale(${sc}) rotate(${cl(tilt,-14,14)}deg)`;e.style.zIndex=Math.round(z*100);e.at=[x,y,sc,cl(tilt,-14,14),z];const br=(.38+.62*z).toFixed(1);if(e.br!==br){e.br=br;e.style.filter=br>=1?'':`brightness(${br})`}e.tabIndex=z>.75?0:-1;
     gq.fillStyle=`rgba(238,232,214,${.3+.6*z})`;for(let q=1;q<=3;q++)gq.fillText('¦',x,y+5-q*ch*sc)}
   for(const[id,e]of wood.els)if(!seen.has(id)){e.remove();wood.els.delete(id)}}
 function readTag(w){const r=$('read');r.hidden=false;const own=!!mineKeys[w.id];$('readto').textContent=TO[w.to]+(own?' · 내가 쓴 글':'');$('readt').textContent=w.t;$('readd').hidden=!own;if(own)eraser($('readd'),async()=>{await wipe(w);r.hidden=true;label()})}
@@ -635,12 +640,27 @@ function openGrove(){gv.showModal();gv.classList.add('in');$('read').hidden=true
     if(!wood.drag&&wood.t<COAST){const u=1-wood.t/COAST;wood.a+=wood.v*u*u*dt;wood.t+=dt;if(wood.t>=COAST)wood.v=0}
     if(ms-wood.spun>(wood.drag||wood.t<COAST?28:95)){wood.spun=ms;drawWood(ms/1000)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function label(){$('gcount').textContent=wishes.length?`한 마디 ${wishes.length}개가 달려 있어요`:'아직 달린 한 마디가 없어요';$('gempty').hidden=!!wishes.length;$('ghint').hidden=wishes.length<2}
-gv.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest('header,#read'))return;$('read').hidden=true;wood.moved=false;wood.t=9;wood.v=0;wood.drag={id:e.pointerId,x:e.clientX,a:wood.a,log:[]}});
+gv.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest('header,#read,#gact'))return;$('read').hidden=true;wood.moved=false;wood.t=9;wood.v=0;wood.drag={id:e.pointerId,x:e.clientX,a:wood.a,log:[]}});
 gv.addEventListener('pointermove',e=>{const d=wood.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;if(!wood.moved){if(Math.abs(dx)<7)return;wood.moved=true;gv.setPointerCapture(e.pointerId);$('ghint').hidden=true}wood.a=d.a-dx/(wood.R*wood.step);d.log.push([performance.now(),wood.a]);if(d.log.length>12)d.log.shift()});
 for(const k of['pointerup','pointercancel'])gv.addEventListener(k,()=>{const d=wood.drag;if(!d)return;wood.drag=null;const now=performance.now(),l=d.log.filter(q=>now-q[0]<100);if(!calm&&l.length>1){wood.v=cl((l.at(-1)[1]-l[0][1])/Math.max(.016,(now-l[0][0])/1000),-22,22);wood.t=0}});
 const nudge=n=>{if(calm){wood.a+=n;return}wood.v=n*3/COAST;wood.t=0};
 gv.addEventListener('keydown',e=>{const n=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(n){e.preventDefault();e.stopPropagation();nudge(n)}});
 gv.addEventListener('wheel',e=>{e.preventDefault();wood.t=9;wood.a+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/260},{passive:false});
+// 소원나무 사진: 꼬리표가 달린 나무를 지금 돌려 놓은 그대로 담는다. 세로 화면이면 스토리 비율에 맞춰 나무를 다시 심었다가 되돌린다
+function treePhoto(){const tall=gv.clientHeight>gv.clientWidth*.9,PW=tall?1080:1600,FH=tall?304:262,rows=wood.rows,small=wood.small,p=mk(),d=p.getContext('2d');let k,PH;
+  if(tall){PH=1920;const h=(small?250:248)+rows*wood.rowH,w=h*PW/(PH-FH);k=PW/w;growWood({w,h,k,small})}else{k=PW/wood.w;PH=Math.round(wood.h*k)+FH;growWood({w:wood.w,h:wood.h,k,small})}
+  try{drawWood(performance.now()/1000);p.width=PW;p.height=PH;d.fillStyle='#000';d.fillRect(0,0,PW,PH);d.save();d.beginPath();d.rect(0,0,PW,PH-FH);d.clip();d.scale(k,k);d.drawImage(gc,0,0,wood.w,wood.h);
+    const F='Galmuri11,monospace',wrap=(t,max,n)=>{const L=[];let l='';for(let q of t.split(' ')){if(l&&d.measureText(l+' '+q).width<=max){l+=' '+q;continue}if(l)L.push(l);l='';for(const g of q){if(l&&d.measureText(l+g).width>max){L.push(l);l=''}l+=g}}if(l)L.push(l);if(L.length>n){L.length=n;let e=L[n-1];while(e&&d.measureText(e+'…').width>max)e=e.slice(0,-1);L[n-1]=e+'…'}return L},
+      paper=(x,w,h,cut,hy,hr,col)=>{d.beginPath();d.moveTo(x+cut,0);d.lineTo(x+w-cut,0);d.lineTo(x+w,cut);d.lineTo(x+w,h);d.lineTo(x,h);d.lineTo(x,cut);d.closePath();d.fillStyle=col;d.fill();for(const[r,c]of[[hr*1.6,'#b98a3e'],[hr,'#000']]){d.beginPath();d.arc(x+w/2,hy,r,0,TURN);d.fillStyle=c;d.fill()}};
+    d.textAlign='left';d.textBaseline='middle';
+    for(const[id,e]of[...wood.els].sort((a,b)=>a[1].at[4]-b[1].at[4])){const w=wishes.find(q=>q.id===id);if(!w)continue;const[x,y,sc,tilt,z]=e.at,tw=wood.tw;d.save();d.translate(x,y);d.scale(sc,sc);d.rotate(tilt*Math.PI/180);
+      d.font='12.8px '+F;const L=wrap(w.t,tw-19,4),h=45.4+L.length*17.9;paper(-tw/2,tw,h,14,10,3.4,'#f3ead2');d.font='11px '+F;d.fillStyle='#8a5a1e';d.fillText(TO[w.to],9-tw/2,28);d.font='12.8px '+F;d.fillStyle='#33271a';L.forEach((l,i)=>d.fillText(l,9-tw/2,44.5+i*17.9));
+      const br=.38+.62*z;if(br<1){d.globalAlpha=1-br;d.beginPath();d.moveTo(14-tw/2,0);d.lineTo(tw/2-14,0);d.lineTo(tw/2,14);d.lineTo(tw/2,h);d.lineTo(-tw/2,h);d.lineTo(-tw/2,14);d.closePath();d.fillStyle='#000';d.fill()}d.restore()}
+    // 꼬리표를 펼쳐 읽던 중이면 그 꼬리표도 크게 담는다
+    if(!$('read').hidden){const w=Math.min(320,wood.w-48);d.font='20px '+F;const L=wrap($('readt').textContent,w-52,9),h=46+20+8+L.length*30+22;d.save();d.translate(wood.w/2,(wood.h-h)/2);paper(-w/2,w,h,34,22,6.5,'#f7efd9');d.font='14px '+F;d.fillStyle='#8a5a1e';d.fillText($('readto').textContent.split(' · ')[0],26-w/2,56);d.font='20px '+F;d.fillStyle='#33271a';L.forEach((l,i)=>d.fillText(l,26-w/2,89+i*30));d.restore()}
+    d.textAlign='center';for(const[t,f,c,y,h]of[['소원나무','24px '+F,'#ffe9b0',26,32],[$('gcount').textContent,'13px "IBM Plex Sans KR",sans-serif','#9fc3da',51,20]]){d.font=f;const m=d.measureText(t).width+16;d.fillStyle='#000';d.fillRect((wood.w-m)/2,y-h/2,m,h);d.fillStyle=c;d.fillText(t,wood.w/2,y)}d.restore();
+    caption(d,PW,PH,tall);return p.toDataURL('image/png')}finally{growWood();drawWood(performance.now()/1000)}}
+for(const[id,run]of[['share',share],['shot',snap]]){const b=$(id).cloneNode(true);b.id='g'+id;b.onclick=run;$('gact').append(b)}
 $('gback').onclick=()=>gv.close();$('glist').onclick=()=>{list();$('dlg').showModal()};$('readx').onclick=()=>{$('read').hidden=true};
 
 // 1월 1일 하루 종일 쏘는 글자 불꽃놀이 (12월 31일 '새해 미리 보기' 때도 보인다)
