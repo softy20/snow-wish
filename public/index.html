@@ -175,9 +175,9 @@ $('share').onclick=share;
 // 사이트 주소(SITE)를 담은 QR 코드. 한 줄을 16진수 하나로 적었다
 const QR='1fc247e7f,104835841,175671c5d,175e06b5d,1752f9c5d,105806741,1fd55557f,1b13e00,17c68a77c,72b8f36f,ecff94d6,143bbd25f,37071dbb,48d2c167,141798d2,193ba4eec,10f3f96b1,138a97eed,d79f48b6,1d2231e3f,1de8c6b9a,142e39f41,13674a13a,15a053eef,14fc8a5f1,114b117,1fc9b8756,10510f31d,175873dfb,175ca409d,175df1a6c,104920a9c,1fddb83aa'.split(',').map(h=>BigInt('0x'+h).toString(2).padStart(33,'0'));
 // 사진 아래쪽에 문구와 주소, QR 코드를 적는다
-function caption(d,PW,PH,tall){const z=tall?54:46,u=tall?6:5,qs=(QR.length+8)*u,qx=PW-qs-(tall?44:48),qy=PH-qs-(tall?32:26),mid=qy+qs/2;
+function caption(d,PW,PH,tall,say){const z=tall?54:46,u=tall?6:5,qs=(QR.length+8)*u,qx=PW-qs-(tall?44:48),qy=PH-qs-(tall?32:26),mid=qy+qs/2;
   d.fillStyle='#ffe9b0';d.fillRect(qx,qy,qs,qs);d.fillStyle='#000';QR.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')d.fillRect(qx+(x+4)*u,qy+(y+4)*u,u,u)}));
-  d.textAlign='left';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText('너도 소원 빌러 와!',tall?52:56,mid-2);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.55)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),tall?54:58,mid+z*.85);}
+  d.textAlign='left';d.textBaseline='alphabetic';d.fillStyle='#ffe9b0';d.font=`${z}px Galmuri11,monospace`;d.fillText(say,tall?52:56,mid-2);d.fillStyle='#9fc3da';d.font=`${Math.round(z*.55)}px "IBM Plex Sans KR",sans-serif`;d.fillText(SITE.replace(/^https:\/\/|\/$/g,''),tall?54:58,mid+z*.85);}
 function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?304:262,k=tall?Math.min(PW/W,(1920-FH)/G):PW/W,PH=tall?1920:Math.round(G*k)+FH,p=mk(),d=p.getContext('2d'),ox=(PW-W*k)/2,oy=(PH-FH-G*k)/2,bx=box.getBoundingClientRect();p.width=PW;p.height=PH;
   d.fillStyle='#000';d.fillRect(0,0,PW,PH);d.save();d.beginPath();d.rect(ox,oy,W*k,G*k);d.clip();d.translate(ox,oy);d.scale(k,k);d.imageSmoothingQuality='high';d.drawImage(cv,0,0,W,H);
   const put=(e,al,frame)=>{const R0=e.getBoundingClientRect(),st=getComputedStyle(e);if(al<.03||!R0.width||R0.top-bx.top>G)return;d.globalAlpha=al;const X=R0.left-bx.left,Y=R0.top-bx.top;if(frame){d.fillStyle=frame==='say'?'#000':'#000a';d.fillRect(X,Y,R0.width,R0.height);if(frame==='say'){d.strokeStyle='#ffe9b0';d.lineWidth=1;d.strokeRect(X+.5,Y+.5,R0.width-1,R0.height-1);const t=parseFloat(e.style.getPropertyValue('--t'))||20;d.beginPath();d.moveTo(X+t-6,Y+R0.height-1);d.lineTo(X+t,Y+R0.height+6);d.lineTo(X+t+6,Y+R0.height-1);d.fill();d.stroke()}}
@@ -186,7 +186,7 @@ function photo(){const tall=G>W*.9,PW=tall?1080:1600,FH=tall?304:262,k=tall?Math
       for(let i=0;i<n.length;i++){rg.setStart(n,i);rg.setEnd(n,i+1);const q=rg.getClientRects()[0];if(!q||!q.width){continue}if(top===null||Math.abs(q.top-top)>4){flush();line='';top=q.top;lx=q.left-bx.left;lr=q}line+=n.data[i]}flush()}
     d.shadowBlur=0;d.shadowColor='#0000';d.globalAlpha=1};
   const co=+getComputedStyle($('count')).opacity;put($('dday'),co);put($('sub'),co);if(!field.on)for(const f of flakes){if(f.mine)f.el.textContent=f.t;put(f.el,f.mine?1:+getComputedStyle(f.el).opacity,'w')}for(const m of men)if(m.el&&field.on)put(m.el,1,'say');
-  d.restore();caption(d,PW,PH,tall);
+  d.restore();caption(d,PW,PH,tall,'소원 빌러 오세요!');
   return p.toDataURL('image/png')}
 let pic=null;
 // 카카오톡이나 인스타그램 안에서 열린 화면은 파일 저장과 공유를 막는다. 사진을 서버에 10분만 맡겨서
@@ -659,7 +659,7 @@ function treePhoto(){const tall=gv.clientHeight>gv.clientWidth*.9,PW=tall?1080:1
     // 꼬리표를 펼쳐 읽던 중이면 그 꼬리표도 크게 담는다
     if(!$('read').hidden){const w=Math.min(320,wood.w-48);d.font='20px '+F;const L=wrap($('readt').textContent,w-52,9),h=46+20+8+L.length*30+22;d.save();d.translate(wood.w/2,(wood.h-h)/2);paper(-w/2,w,h,34,22,6.5,'#f7efd9');d.font='14px '+F;d.fillStyle='#8a5a1e';d.fillText($('readto').textContent.split(' · ')[0],26-w/2,56);d.font='20px '+F;d.fillStyle='#33271a';L.forEach((l,i)=>d.fillText(l,26-w/2,89+i*30));d.restore()}
     d.textAlign='center';for(const[t,f,c,y,h]of[['소원나무','24px '+F,'#ffe9b0',26,32],[$('gcount').textContent,'13px "IBM Plex Sans KR",sans-serif','#9fc3da',51,20]]){d.font=f;const m=d.measureText(t).width+16;d.fillStyle='#000';d.fillRect((wood.w-m)/2,y-h/2,m,h);d.fillStyle=c;d.fillText(t,wood.w/2,y)}d.restore();
-    caption(d,PW,PH,tall);return p.toDataURL('image/png')}finally{growWood();drawWood(performance.now()/1000)}}
+    caption(d,PW,PH,tall,'소원 하나 걸고 가세요');return p.toDataURL('image/png')}finally{growWood();drawWood(performance.now()/1000)}}
 for(const[id,run]of[['share',share],['shot',snap]]){const b=$(id).cloneNode(true);b.id='g'+id;b.onclick=run;$('gact').append(b)}
 $('gback').onclick=()=>gv.close();$('glist').onclick=()=>{list();$('dlg').showModal()};$('readx').onclick=()=>{$('read').hidden=true};
 
