@@ -455,11 +455,11 @@ const burst=(x,y)=>{if(calm)return;rips.push({x,y,t:0});if(rips.length>6)rips.sh
 let drag=null,goal=null,coast=null;const COAST=.8,box=cv.parentElement,TURN=Math.PI*2;
 const posed=()=>{$('tip').hidden=true;$('home').hidden=!phi;if(calm){drawTree();paint(0,0)}};
 box.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;const q=cv.getBoundingClientRect();burst(e.clientX-q.left,e.clientY-q.top);
-  if(!field.on&&!e.target.closest('form,header,#home,#strip')){goal=coast=null;drag={id:e.pointerId,x0:e.clientX,p0:phi,on:false,log:[]}}});
+  if(!field.on&&!e.target.closest('form,header,#home,#strip')){goal=coast=null;drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:performance.now(),p0:phi,on:false,sky:!e.target.closest('.w'),log:[]}}});
 box.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x0;
   if(!drag.on){if(Math.abs(dx)<8)return;drag.on=true;box.setPointerCapture(e.pointerId);box.classList.add('grab')}
   phi=drag.p0-dx*TURN/Math.min(W,760);drag.log.push([performance.now(),phi]);if(drag.log.length>12)drag.log.shift();posed()});
-const letGo=e=>{if(!drag||e.pointerId!==drag.id)return;const now=performance.now(),l=drag.log.filter(q=>now-q[0]<100);drag=null;box.classList.remove('grab');
+const letGo=e=>{if(!drag||e.pointerId!==drag.id)return;const now=performance.now(),l=drag.log.filter(q=>now-q[0]<100);{const d=drag,q=cv.getBoundingClientRect(),x=d.x0-q.left,y=d.y0-q.top;if(e.type==='pointerup'&&!d.on&&d.sky&&Math.abs(e.clientY-d.y0)<8&&now-d.t0<600&&y<stage.base&&!shown?.buf.has(Math.floor(y/ch)*nx+Math.floor(x/cw)))callSky()}drag=null;box.classList.remove('grab');
   if(!calm&&l.length>1){const v=cl((l.at(-1)[1]-l[0][1])/Math.max(.016,(now-l[0][0])/1000),-9,9);if(Math.abs(v)>.15){coast={v,t:0};return}}phi%=TURN};
 box.addEventListener('pointerup',letGo);box.addEventListener('pointercancel',letGo);
 // 가까운 쪽으로 돌아간다. 시계방향으로 들어오면 한옥이, 반시계방향이면 트리가 앞
@@ -684,7 +684,12 @@ const HUE={dawn:{st:[[0,[22,10,26]],[.3,[74,18,40]],[.55,[168,36,44]],[.78,[236,
 function sunTimes(n){const day=Math.floor((n+324e5)/DAY),B=(day-Date.UTC(2026,11,31)/DAY+364)*TURN/365,rad=Math.PI/180,dec=.006918-.399912*Math.cos(B)+.070257*Math.sin(B)-.006758*Math.cos(2*B)+.000907*Math.sin(2*B),eq=229.18*(.000075+.001868*Math.cos(B)-.032077*Math.sin(B)-.014615*Math.cos(2*B)-.040849*Math.sin(2*B)),
   ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(37.42*rad)*Math.cos(dec))-Math.tan(37.42*rad)*Math.tan(dec))/rad,noon=720-4*127.13-eq+540;return{now:(n+324e5)%DAY/6e4,dawn:noon-4*ha,dusk:noon+4*ha}}
 // 해가 떠 있는 쪽으로 길게: 지기 75분 전부터 40분 뒤까지, 뜰 때는 40분 전부터 75분 뒤까지
-function skyNow(n){const h=location.hash.slice(1);if(HUE[h])return{k:h,a:1,up:.9};const t=sunTimes(n);
+// 하늘을 누르면 일출과 일몰이 번갈아 11초 동안 지나간다. 자정 1분 전부터 불꽃이 시작될 때까지는 나오지 않는다
+let glowSky=null,lastSky='dawn';const GLOW=11e3;
+function callSky(){const n=Date.now();if(glowSky||n>NY-6e4&&n<NY+9e4)return;lastSky=lastSky==='dawn'?'dusk':'dawn';glowSky={k:lastSky,t0:n};if(calm){paint(0,0);setTimeout(()=>{glowSky=null;paint(0,0)},GLOW)}}
+function skyNow(n){const h=location.hash.slice(1);if(HUE[h])return{k:h,a:1,up:.9};
+  if(glowSky){const e=n-glowSky.t0;if(e>=0&&e<GLOW){const u=e/GLOW;return{k:glowSky.k,quick:true,a:calm?1:smooth(cl(e/1600))*smooth(cl((GLOW-e)/2600)),up:calm?.7:glowSky.k==='dawn'?smooth(cl(u*1.25)):1-smooth(cl(u*1.15-.05))}}glowSky=null;skyIn=0}
+  const t=sunTimes(n);
   for(const k of['dawn','dusk']){const d=(t.now-t[k])*(k==='dawn'?-1:1);if(d>-75&&d<40)return{k,a:smooth((d+75)/30)*smooth((40-d)/32),up:cl((22-d)/68)}}return null}
 let skyC=null,skyQ=null,skyKey='',skyIn=0,skyAt=0;
 // 칸 하나를 그린다. T가 흐르면 구름결이 천천히 밀려가고 빛이 일렁인다
@@ -694,13 +699,13 @@ function skyCell(S,x,y,T,o){const X=(x+.5)*cw,Y=(y+.5)*ch,d=Math.hypot(X-o.x,Y-o
   if(d<o.r){const w=cl((o.r-d)/12)*(.9+.1*Math.sin(T*1.3+n*6)),C=S.rim,D=S.sun;r=C[0]+(D[0]-C[0])*w;g=C[1]+(D[1]-C[1])*w;b=C[2]+(D[2]-C[2])*w;s='@%#@'[n*4|0]}
   else{const wave=Math.sin(Y*.085-T*.32+Math.sin(X*.011+Y*.02+T*.13)*2.2),band=cl((wave-.1)*1.6)*.2,den=t*t*1.0+band*t+(n-.5)*.34;if(den<.07)return;s='.·:-=+*#%'[cl(Math.floor(den*9),0,8)];const m=(.58+.3*t)*(1+band*1.5);r=(A[0]+(B[0]-A[0])*u)*m;g=(A[1]+(B[1]-A[1])*u)*m;b=(A[2]+(B[2]-A[2])*u)*m}
   skyQ.fillStyle=`rgb(${Math.min(255,r)|0},${Math.min(255,g)|0},${Math.min(255,b)|0})`;skyQ.fillText(s,X,Y)}
-function sky(dt){const v=skyNow(Date.now());if(!v){skyIn=0;return}skyIn=calm?1:Math.min(1,skyIn+dt/2);
+function sky(dt){const v=skyNow(Date.now());if(!v){skyIn=0;return}skyIn=calm||v.quick?1:Math.min(1,skyIn+dt/2);
   const s=stage.s,hor=stage.base,r=Math.max(27,50*stage.K),sg=$('sign'),tight=stage.rho*2<350*stage.K,rows=Math.ceil(hor/ch),N=rows*nx,T=calm?0:performance.now()/1000,
     // 한옥 용마루 끝과 트리 사이 틈으로 오르내린다. 가장 높을 때도 카운트다운 글씨는 가리지 않는다
     peak=Math.max(hor-(tight?262:225)*s,sg.offsetTop+sg.offsetHeight+r+4),tx=stage.cx+stage.rho,side=tree.R0*cl((peak-tree.top)/tree.FH)*.8,
     o={hor,r,x:tight?tx-side-r*.75:((stage.cx-stage.rho+88*s)+(tx-30*stage.K))/2,y:hor+r-v.up*(hor+r-peak)},key=[v.k,W,H,dpr].join();
   if(key!==skyKey){skyKey=key;skyC=skyC||mk();skyC.width=W*dpr;skyC.height=H*dpr;skyQ=skyC.getContext('2d');skyQ.scale(dpr,dpr);setup(skyQ);for(let i=0;i<N;i++)skyCell(HUE[v.k],i%nx,i/nx|0,T,o)}
-  else if(!calm)for(let j=0,m=Math.min(N,Math.ceil(N*dt/1.1));j<m;j++){skyAt=(skyAt+7919)%N;skyCell(HUE[v.k],skyAt%nx,skyAt/nx|0,T,o)}
+  else if(!calm)for(let j=0,m=Math.min(N,Math.ceil(N*dt/(v.quick?.4:1.1)));j<m;j++){skyAt=(skyAt+7919)%N;skyCell(HUE[v.k],skyAt%nx,skyAt/nx|0,T,o)}
   else for(let i=0;i<N;i++)skyCell(HUE[v.k],i%nx,i/nx|0,0,o);
   c.globalAlpha=v.a*skyIn;c.drawImage(skyC,0,(hz-stage.base)*zz(),W,H);c.globalAlpha=1}
 let spun=0;
@@ -768,7 +773,7 @@ const cards=()=>[['소원 뿌리기','소원을 적어 뿌리면 눈처럼 내�
 ['장식과 불 켜기','소원이 모일수록 장식이 늘고, 창문과 글자에 불이 켜져요. 많이 뿌리면 복주머니도 생겨요.',()=>{snow(22);glow(178,72,70,'#ffd97a44');ascii(b=>{floor(b);b.fillStyle='#7c93a6';b.beginPath();b.moveTo(8,112);b.quadraticCurveTo(26,106,34,84);b.lineTo(104,84);b.quadraticCurveTo(112,106,130,112);b.fill();b.fillStyle='#eaf6ff';b.fillRect(32,80,74,6);b.fillRect(8,109,122,6);b.fillStyle='#a8492f';b.fillRect(20,116,98,58);for(let i=0;i<3;i++){b.fillStyle=i<2?'#ffe27a':'#5a3a2c';b.fillRect(27+i*30,126,23,36)}tree(b,182,176,122,92,34);el(b,182,52,8,8,'#fff3b0');el(b,286,150,31,25,'#d8343f');b.fillStyle='#d8343f';b.fillRect(270,112,32,16);b.fillStyle='#ffd84d';b.fillRect(266,124,40,6)});c.font='26px Galmuri11,monospace';c.fillStyle='#000';c.fillRect(272,137,28,27);c.fillStyle='#ffe9b0';c.fillText('복',286,151);c.font='800 8.6px "JetBrains Mono",monospace';word('HAPPY',17,1,(i,j)=>i<3||rn(i*7+j)>.6?'#ffe08a':'#5d6b78')}],
 ['소원나무','모두의 소원이 나무에 걸려 있어요. 눌러서 읽어 보세요.',()=>{ascii(b=>{floor(b);b.fillStyle='#8a5a34';b.fillRect(163,110,20,66);for(let i=0;i<30;i++)el(b,173+(rn(i)*2-1)*118,66+(rn(i+50)*2-1)*42,26,19,['#2f8f52','#287a46','#37a35d'][i%3])});[['건강하자',58,42,-3],['바다 가기',140,30,2],['고마웠어',228,38,-2],['많이 웃기',98,94,3],['새해 복!',186,88,-2],['잘 부탁해',270,92,3]].forEach(([t,x,y,r])=>{c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.fillStyle='#f3ecd2';c.beginPath();c.moveTo(-27,-19);c.lineTo(27,-19);c.lineTo(34,-12);c.lineTo(34,19);c.lineTo(-34,19);c.lineTo(-34,-12);c.fill();c.fillStyle='#6b4a22';c.beginPath();c.arc(0,-13,2.4,0,T);c.fill();c.font='12px Galmuri11,monospace';c.fillStyle='#22201a';c.fillText(t,0,5);c.restore()})}],
 ['눈사람 만들기','눈덩이를 굴려 두 개를 합치면 눈사람이 돼요.',()=>{snow(26);ascii(b=>{floor(b);ball(b,48,146,29);ball(b,128,152,22);const x=262,y=134;b.strokeStyle='#c27a45';b.lineWidth=6;for(const s of[-1,1]){b.beginPath();b.moveTo(x+s*34,y-4);b.lineTo(x+s*66,y-26);b.stroke()}ball(b,x,y,42);for(let i=0;i<9;i++){const a=i/9*T;el(b,x+Math.cos(a)*27,y-66+Math.sin(a)*25,13,12,'#f1dfb4')}el(b,x,y-62,23,22,'#fff');el(b,x,y-59,17,16,'#fff');el(b,x-40,y-66,10,7,'#e2b877');el(b,x+40,y-66,10,7,'#e2b877');el(b,x-10,y-65,4.5,6,'#080808');el(b,x+10,y-65,4.5,6,'#080808');el(b,x,y-55,5,4,'#ff8f5a');b.fillStyle='#e8439a';b.fillRect(x-27,y-42,54,11);b.fillRect(x+8,y-34,11,28)});c.font='24px Galmuri11,monospace';c.fillStyle='#ffe9b0';c.fillText('+',90,146);c.fillText('→',176,146)}],
-['카운트다운',''+(Date.now()<NY?'자정이 되면 불꽃놀이가 시작돼요.':Date.now()<NY+864e5?'새해예요! 오늘 하루 종일 불꽃놀이가 이어져요.':'설날까지 남은 시간을 알려 줘요.'),()=>{snow(16);[[70,62,46,'#ff7a6b'],[276,56,50,'#7fb8ff'],[176,46,34,'#ffd84d'],[318,134,22,'#8fe6a8'],[226,24,18,'#ff9ad8'],[30,140,22,'#ffe9b0']].forEach(([x,y,r,k],n)=>{glow(x,y,r*1.2,k+'33');for(let q=1;q<=4;q++){const m=5+q*4;for(let i=0;i<m;i++){const a=i/m*T+q*.3;c.globalAlpha=.35+q*.16;c.fillStyle=k;c.fillText('.+*#'[q-1],x+Math.cos(a)*r*q/4,y+Math.sin(a)*r*q/4)}}c.globalAlpha=1});c.font='800 8.6px "JetBrains Mono",monospace';c.fillStyle='#000';c.fillRect(19*cw,14*ch,26*cw,8*ch);glow(173,125,80,'#ffd97a33');word('2027',20.5,15.5,'#ffe08a');ascii(floor)}]];
+['카운트다운',''+(Date.now()<NY?'자정이 되면 불꽃놀이가 시작돼요.':Date.now()<NY+864e5?'새해예요! 오늘 하루 종일 불꽃놀이가 이어져요.':'설날까지 남은 시간을 알려 줘요.')+' 하늘을 누르면 노을도 져요.',()=>{snow(16);[[70,62,46,'#ff7a6b'],[276,56,50,'#7fb8ff'],[176,46,34,'#ffd84d'],[318,134,22,'#8fe6a8'],[226,24,18,'#ff9ad8'],[30,140,22,'#ffe9b0']].forEach(([x,y,r,k],n)=>{glow(x,y,r*1.2,k+'33');for(let q=1;q<=4;q++){const m=5+q*4;for(let i=0;i<m;i++){const a=i/m*T+q*.3;c.globalAlpha=.35+q*.16;c.fillStyle=k;c.fillText('.+*#'[q-1],x+Math.cos(a)*r*q/4,y+Math.sin(a)*r*q/4)}}c.globalAlpha=1});c.font='800 8.6px "JetBrains Mono",monospace';c.fillStyle='#000';c.fillRect(19*cw,14*ch,26*cw,8*ch);glow(173,125,80,'#ffd97a33');word('2027',20.5,15.5,'#ffe08a');ascii(floor)}]];
 let n=0;const show=i=>{n=i;const[t,p,d]=cards()[i];c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,w,h);c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';d();$('ht').textContent=t;$('hp').textContent=p;D.classList.toggle('last',i===4);$('next').textContent=i===4?'확인했어요':'다음';document.querySelector('#help .dots').innerHTML=cards().map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')};
 // '확인했어요'나 '건너뛰기'를 누르면 이 브라우저에서는 다시 저절로 뜨지 않는다
 const FROM=window.__fromPhoto;const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},done=()=>{try{localStorage.setItem(KEY,'1')}catch{}D.close()};
