@@ -4,6 +4,10 @@ const json = (body, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 const LINK = /https?:|www\./i;
+// 욕설. public/index.html의 BAD와 똑같이 맞춘다. 띄어 쓴 '혹시 발표' 같은 말은 걸리지 않게 한다
+const BAD=/씨[^가-힣\s]*[발빨팔]|(^|[^가-힣])(시[^가-힣\s]*[발빨](?!점|역|택시)|[씨시]\s+발(?![가-힣]))|개시발|병[^가-힣\s]*신(?![경년])|지[^가-힣\s]*랄|좆|씹[새할년]|[개이저]새[^가-힣\s]*끼|새끼[야들]|미친[년놈]|창녀|니[애에]미|느금마|엠창|뒤져라|죽여버|섹스|[ㅅㅆ][^가-힣ㄱ-ㅣ\s]*ㅂ|ㅂ[^가-힣ㄱ-ㅣ\s]*ㅅ|ㅈㄹ|ㄱㅅㄲ|\b(fuck|shit|bitch|nigg)/i;
+const rude = (t) => BAD.test(t.normalize("NFC").replace(/\p{Cf}/gu, ""));
+const RUDE = "쓸 수 없는 말이 들어 있어요. 다른 말로 바꿔 주세요.";
 const num = (v, a, b) => (typeof v !== "object" && Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : a);
 const sayOf = (v) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
@@ -24,6 +28,7 @@ async function snowmen(req, env, wall, id) {
   const say = sayOf(d.say);
   if (say.length > 60) return json({ error: "60자까지 쓸 수 있어요." }, 400);
   if (LINK.test(say)) return json({ error: "링크는 보낼 수 없어요." }, 400);
+  if (rude(say)) return json({ error: RUDE }, 400);
   const ip = "man " + (req.headers.get("cf-connecting-ip") || "local");
   if (!(await wall.allow(ip, 12))) return json({ error: "조금 천천히 해 주세요. 1분 뒤에 다시 할 수 있어요." }, 429);
   if (id) return (await wall.sayMan(id, key, say)) ? json({ ok: true }) : json({ error: "내가 만든 눈사람만 말하게 할 수 있어요." }, 403);
@@ -50,6 +55,7 @@ export default {
       const to = ["me", "you", "all"].includes(body?.to) ? body.to : "all";
       if (!t.replace(/[\s\p{C}\u115f\u1160\u2800\u3164\uffa0]/gu, "") || t.length > 60) return json({ error: "1자부터 60자까지 쓸 수 있어요." }, 400);
       if (/https?:|www\./i.test(t)) return json({ error: "링크는 보낼 수 없어요." }, 400);
+      if (rude(t)) return json({ error: RUDE }, 400);
       // IP는 도배 방지용으로 메모리에서만 잠깐 쓰고 저장하지 않는다.
       const r = await wall.add(t, to, req.headers.get("cf-connecting-ip") || "local");
       return r ? json(r, 201) : json({ error: "조금 천천히 보내 주세요. 1분 뒤에 다시 쓸 수 있어요." }, 429);

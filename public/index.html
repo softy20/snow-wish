@@ -112,12 +112,18 @@ dialog::backdrop{background:#000b}
 .tag small{display:block;font-size:11px;color:#8a5a1e}.tag span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 .tag:focus-visible{outline:none;background:radial-gradient(circle at 50% 10px,#000 3px,#b98a3e 3.5px,#b98a3e 5.5px,#0000 6px),#ffdf9a}
 #read{position:absolute;z-index:300;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 48px));padding:46px 26px 18px;background:radial-gradient(circle at 50% 22px,#000 6px,#b98a3e 7px,#b98a3e 11px,#0000 12px),#f7efd9;color:#33271a;clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% 100%,0 100%,0 34px);cursor:default;user-select:text;-webkit-user-select:text}
-#readto{margin:0;font-size:14px;color:#8a5a1e}#readt{margin:6px 0 14px;font-size:20px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}#readx{padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#readto{margin:0;font-size:14px;color:#8a5a1e}#readt{margin:6px 0 14px;font-size:20px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}#read .rb{display:flex;justify-content:space-between;gap:16px}#readd{color:#a8321f}#readx,#readd{padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 #ghint,#gempty{position:absolute;z-index:200;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));margin:0;padding:4px 12px;background:#000;font-size:14px;color:#ffe9b0;white-space:nowrap;pointer-events:none}#gempty{bottom:46%}
 </style>
 <dialog id="grove" aria-labelledby="gt"><canvas id="gtree" aria-hidden="true"></canvas><header><div><h2 id="gt" class="px">소원나무</h2><p id="gcount"></p></div><div><button id="glist" type="button">목록으로 보기</button><button id="gback" type="button">돌아가기</button></div></header>
 <div id="tags"></div><p id="gempty" hidden>첫 한 마디를 남기면 여기에 달려요</p><p id="ghint">← 끌어서 나무 돌리기 →</p>
-<div id="read" hidden><p id="readto"></p><p id="readt" class="px"></p><button id="readx" type="button">닫기</button></div></dialog>
+<div id="read" hidden><p id="readto"></p><p id="readt" class="px"></p><div class="rb"><button id="readx" type="button">닫기</button><button id="readd" type="button" hidden>지우기</button></div></div></dialog>
+<style>
+#sure{width:min(348px,calc(100vw - 32px));padding:22px 20px 18px;border:1px solid #ffe9b0;background:#000;color:#eaf6ff}#sure::backdrop{background:#000000a6}
+#sureh{margin:0 0 14px;font-size:20px;font-weight:400;color:#ffe9b0}#surew{margin:0;font-size:14px;color:#9fc3da}#suret{margin:4px 0 20px;font-size:18px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#sure .b{display:flex;justify-content:flex-end;gap:10px}#sure button{padding:0 18px;border:1px solid #3d5568}#sure #sureok{border-color:#ffe9b0;color:#ffe9b0}#sure button:hover{background:#ffe9b0;color:#000}
+</style>
+<dialog id="sure" aria-labelledby="sureh"><h2 id="sureh" class="px"></h2><p id="surew"></p><p id="suret" class="px"></p><div class="b"><button id="sureno" type="button" class="px">고치기</button><button id="sureok" type="button" class="px"></button></div></dialog>
 <dialog id="dlg" aria-labelledby="lt"><div class="bar"><h2 id="lt" class="px">모인 한 마디</h2><button id="shut" type="button">닫기</button></div>
 <input id="key" type="password" placeholder="관리 비밀번호" aria-label="관리 비밀번호" autocomplete="off" hidden><ul id="list"></ul></dialog>
 <script>
@@ -152,7 +158,22 @@ async function connect(){
 let known=-1;
 function got(a){wishes=a;const b=Math.min(5,Math.floor(a.length/10));if(known>=0&&b>known)note(`한 마디가 ${b*10}개 모여서 복주머니가 생겼어요.`,last);known=b;if($('dlg').open)list();if($('grove').open)label();if(calm){still();sl=signLevel(Date.now());trim(9);stamp();paint(0,0)}}
 const note=(s,undo)=>{$('note').textContent=s;if(undo){const b=document.createElement('button');b.type='button';b.textContent='되돌리기';b.onclick=undoLast;$('note').append(' ',b)}};
-async function undoLast(){if(!last)return;const l=last;last=null;try{await store.del(l.id,l.key);flakes.filter(f=>f.id===l.id).forEach(drop);note('방금 보낸 한 마디를 지웠어요.')}catch{last=l;note('지우지 못했어요.',1)}}
+async function undoLast(){if(!last)return;const l=last;last=null;try{await store.del(l.id,l.key);forget(l.id);flakes.filter(f=>f.id===l.id).forEach(drop);note('방금 보낸 한 마디를 지웠어요.')}catch{last=l;note('지우지 못했어요.',1)}}
+
+/* ---------- 내가 쓴 글: 지울 때 쓰는 key를 이 브라우저가 기억한다 ---------- */
+let mineKeys={};try{mineKeys=JSON.parse(localStorage.getItem('wish-keys'))||{}}catch{}
+const saveKeys=()=>{try{localStorage.setItem('wish-keys',JSON.stringify(Object.fromEntries(Object.entries(mineKeys).slice(-300))))}catch{}};
+const keep=(id,key)=>{mineKeys[id]=key||'1';saveKeys()},forget=id=>{delete mineKeys[id];saveKeys()};
+// 한 번 누르면 되묻고, 한 번 더 누르면 지운다
+function eraser(b,run){let t=0;b.textContent='지우기';b.onclick=async()=>{if(!t){b.textContent='정말 지울까요?';t=setTimeout(()=>{t=0;b.textContent='지우기'},4000);return}clearTimeout(t);b.disabled=true;b.textContent='지우는 중';try{await run()}catch{b.textContent='지우지 못했어요. 다시'}t=0;b.disabled=false}}
+async function wipe(w){await store.del(w.id,mineKeys[w.id]);forget(w.id);if(last?.id===w.id)last=null;wishes=wishes.filter(x=>x.id!==w.id);flakes.filter(f=>f.id===w.id).forEach(drop);note('소원을 지웠어요.')}
+async function wipeMan(m){await store.delMan(m.id,mineKeys[m.id]);forget(m.id);m.el?.remove();if(sel===m)pick2(null);men=men.filter(x=>x.id!==m.id);note('눈사람을 지웠어요.')}
+// 욕설. src/worker.js의 BAD와 똑같이 맞춘다
+const BAD=/씨[^가-힣\s]*[발빨팔]|(^|[^가-힣])(시[^가-힣\s]*[발빨](?!점|역|택시)|[씨시]\s+발(?![가-힣]))|개시발|병[^가-힣\s]*신(?![경년])|지[^가-힣\s]*랄|좆|씹[새할년]|[개이저]새[^가-힣\s]*끼|새끼[야들]|미친[년놈]|창녀|니[애에]미|느금마|엠창|뒤져라|죽여버|섹스|[ㅅㅆ][^가-힣ㄱ-ㅣ\s]*ㅂ|ㅂ[^가-힣ㄱ-ㅣ\s]*ㅅ|ㅈㄹ|ㄱㅅㄲ|\b(fuck|shit|bitch|nigg)/i;
+const rude=t=>BAD.test(t.normalize('NFC').replace(/\p{Cf}/gu,''));
+// 보내기 전에 쓴 글을 그대로 보여 주고 한 번 묻는다
+function sure(t,who,title,ok){const d=$('sure');$('surew').textContent=who;$('suret').textContent=t;$('sureh').textContent=title;$('sureok').textContent=ok;d.returnValue='';d.showModal();$('sureok').focus({preventScroll:true});return new Promise(f=>d.addEventListener('close',()=>f(d.returnValue==='ok'),{once:true}))}
+$('sureok').onclick=()=>$('sure').close('ok');$('sureno').onclick=()=>$('sure').close('');$('sure').onclick=e=>{if(e.target===$('sure'))$('sure').close('')};
 
 /* ---------- 쓰기 ---------- */
 $('msg').oninput=()=>{$('len').textContent=$('msg').value.length+'/60'};
@@ -160,10 +181,12 @@ $('f').onsubmit=async e=>{e.preventDefault();
   const t=$('msg').value.replace(/\s+/g,' ').trim(),to=document.querySelector('[name=to]:checked').value;
   if(!t){note('한 마디를 먼저 적어 주세요.');$('msg').focus();return}
   if(/https?:|www\./i.test(t))return note('링크는 보낼 수 없어요.');
-  if(field.on&&sel)return sayMine(t);
+  if(rude(t)){note('쓸 수 없는 말이 들어 있어요. 다른 말로 바꿔 주세요.');$('msg').focus();return}
+  if(field.on&&sel){const m=sel;if(!await sure(t,'눈사람이 할 말','이대로 말풍선을 씌울까요?','씌우기'))return $('msg').focus();pick2(m);return sayMine(t)}
   if(!store)return note('아직 연결 중이에요. 잠시 뒤 다시 눌러 주세요.');
+  if(!await sure(t,TO[to],'이대로 뿌릴까요?','뿌리기'))return $('msg').focus();
   $('send').disabled=true;
-  try{last=await store.add(t,to);$('msg').value='';$('msg').oninput();note(Date.now()<NY?'눈이 되어 내려요. 트리 장식과 창문 불빛이 늘었어요.':'눈이 되어 내려요. 트리 장식과 창문 불빛이 늘었어요.',1);if(!calm&&!field.on)fall({id:last.id,t,to},true);if(star)burst(star.x,star.y)}
+  try{last=await store.add(t,to);keep(last.id,last.key);$('msg').value='';$('msg').oninput();note(Date.now()<NY?'눈이 되어 내려요. 트리 장식과 창문 불빛이 늘었어요.':'눈이 되어 내려요. 트리 장식과 창문 불빛이 늘었어요.',1);if(!calm&&!field.on)fall({id:last.id,t,to},true);if(star)burst(star.x,star.y)}
   catch(x){note(x.message&&/[가-힣]/.test(x.message)?x.message:'보내지 못했어요. 다시 눌러 주세요.')}
   $('send').disabled=false};
 
@@ -171,9 +194,10 @@ $('f').onsubmit=async e=>{e.preventDefault();
 const manage=()=>location.hash==='#manage';
 function list(){const u=$('list');u.textContent='';$('key').hidden=!manage()||!!window.claude?.use;
   if(!wishes.length){const li=document.createElement('li');li.textContent='아직 내린 눈이 없어요. 첫 한 마디를 남겨 보세요.';u.append(li)}
-  for(const w of wishes){const li=document.createElement('li'),a=document.createElement('small'),b=document.createElement('span');a.textContent=TO[w.to];b.textContent=w.t;li.append(a,b);
+  for(const w of[...wishes].sort((p,q)=>!!mineKeys[q.id]-!!mineKeys[p.id])){const li=document.createElement('li'),a=document.createElement('small'),b=document.createElement('span');const own=mineKeys[w.id]&&!manage();a.textContent=own?'내 글':TO[w.to];b.textContent=w.t;li.append(a,b);if(own){const d=document.createElement('button');d.type='button';eraser(d,async()=>{await wipe(w);list();label()});li.append(d)}
     if(manage()){const d=document.createElement('button');d.type='button';d.textContent='삭제';d.onclick=async()=>{d.disabled=true;try{await store.del(w.id,$('key').value);li.remove()}catch{d.disabled=false;d.textContent='실패, 다시'}};li.append(d)}
     u.append(li)}
+  if(!manage())for(const m of men.filter(m=>mineKeys[m.id])){const li=document.createElement('li'),a=document.createElement('small'),b=document.createElement('span'),d=document.createElement('button');a.textContent='내 눈사람';b.textContent=m.say||'(아직 말이 없어요)';d.type='button';eraser(d,async()=>{await wipeMan(m);list()});li.append(a,b,d);u.prepend(li)}
   if(manage())for(const m of men.filter(m=>m.say)){const li=document.createElement('li'),a=document.createElement('small'),b=document.createElement('span'),d=document.createElement('button');a.textContent='눈사람';b.textContent=m.say;d.type='button';d.textContent='삭제';d.onclick=async()=>{d.disabled=true;try{await store.delMan(m.id,$('key').value);li.remove()}catch{d.disabled=false;d.textContent='실패, 다시'}};li.append(a,b,d);u.append(li)}}
 $('open').onclick=()=>{if(manage()){list();$('dlg').showModal()}else openGrove()};
 $('shut').onclick=()=>$('dlg').close();
@@ -482,13 +506,13 @@ function merge(p,q){const[big,small]=p.r>=q.r?[p,q]:[q,p];balls2=[];grab=null;re
   keepMan(m).catch(e=>note(why(e,'눈사람을 저장하지 못했어요. 이 화면에서만 보여요.')))}
 const why=(e,s)=>e?.message&&/[가-힣]/.test(e.message)?e.message:s;
 // 눈사람과 하는 말을 저장한다. 처음 저장이 실패했으면 말풍선을 씌울 때 다시 시도한다
-function keepMan(m){if(m.wait)return m.wait.then(()=>keepMan(m));const Q=seats[m.seat]||m;const say=m.say;return m.wait=(async()=>{if(!store)throw Error();if(m.id.startsWith('my-')){const j=await store.addMan({u:cl(Q.u),v:cl(Q.v),b:m.b,h:m.h,hat:m.hat,c1:m.c1,c2:m.c2,say});if(!j?.id)throw Error();m.id=j.id;m.key=j.key;m.saved=say}else if(m.saved!==say){await store.sayMan(m.id,m.key,say);m.saved=say}})().finally(()=>{m.wait=null})}
+function keepMan(m){if(m.wait)return m.wait.then(()=>keepMan(m));const Q=seats[m.seat]||m;const say=m.say;return m.wait=(async()=>{if(!store)throw Error();if(m.id.startsWith('my-')){const j=await store.addMan({u:cl(Q.u),v:cl(Q.v),b:m.b,h:m.h,hat:m.hat,c1:m.c1,c2:m.c2,say});if(!j?.id)throw Error();m.id=j.id;m.key=j.key;keep(j.id,j.key);m.saved=say}else if(m.saved!==say){await store.sayMan(m.id,m.key,say);m.saved=say}})().finally(()=>{m.wait=null})}
 function pick2(m){sel=m;$('send').textContent=m?'말풍선 씌우기':'소원 뿌리기';$('msg').placeholder=m?'눈사람이 할 말':'소원이나 한 마디';document.querySelector('fieldset').style.visibility=m?'hidden':''}
 async function sayMine(t){const m=sel;$('msg').value='';$('msg').oninput();m.say=t;m.el?.remove();m.el=null;peekAt(m);speak(m,9);note('말풍선을 저장하는 중이에요.');try{await keepMan(m);note('눈사람이 말하기 시작했어요. 이 말은 누구나 볼 수 있어요.')}catch(e){note(why(e,'말풍선을 저장하지 못했어요. 이 화면에서만 보여요.'))}}
 function speak(m,sec=5.5){const t=m.say||(wishes.length?wishes[R()*wishes.length|0].t:'새해 복 많이 받아!');m.el?.remove();const e=document.createElement('p');e.className='say px';e.textContent=t;box.append(e);m.el=e;m.hush=sec;place(m)}
 function place(m){const e=m.el,w=e.offsetWidth,x=cl(m.x-w/2,6,W-w-6);e.style.transform=`translate(${x}px,${Math.max(4,m.y-(m.top||60)-e.offsetHeight-10)}px)`;e.style.setProperty('--t',cl(m.x-x,12,w-12)+'px')}
 function gotMen(a){const old=new Map(men.map(m=>[m.id,m])),ids=new Set(a.map(m=>m.id));for(const m of men)if(!ids.has(m.id)&&!m.mine)m.el?.remove();
-  a=a.slice(0,MAXMEN);const mk1=[];men=[...a.map(n=>{const m=old.get(n.id);if(m){if(!m.mine)m.say=n.say;return m}const w={...n,age:9,old:a.indexOf(n)};mk1.push(w);return w}),...men.filter(m=>m.mine&&!ids.has(m.id))];for(const m of mk1.reverse())if(seats.length){sit(m);m.u=seats[m.seat].u;m.v=seats[m.seat].v;spot(m)}if(manage()&&$('dlg').open)list()}
+  a=a.slice(0,MAXMEN);const mk1=[];men=[...a.map(n=>{const m=old.get(n.id);if(m){if(!m.mine)m.say=n.say;return m}const w={...n,key:mineKeys[n.id],saved:n.say,age:9,old:a.indexOf(n)};mk1.push(w);return w}),...men.filter(m=>m.mine&&!ids.has(m.id))];for(const m of mk1.reverse())if(seats.length){sit(m);m.u=seats[m.seat].u;m.v=seats[m.seat].v;spot(m)}if(manage()&&$('dlg').open)list()}
 const num=(v,a,b)=>Number.isFinite(+v)?cl(+v,a,b):a,cleanMen=a=>(a||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),u:num(x.u,.04,.96),v:num(x.v,.12,.56),b:num(x.b,12,MAXR),h:num(x.h,8,MAXR),hat:num(x.hat,0,4)|0,c1:num(x.c1,0,5)|0,c2:num(x.c2,0,5)|0,say:typeof x.say==='string'?x.say.slice(0,60):''}));
 function toField(on){box.classList.remove('grab');field.on=on;box.classList.toggle('field',on);$('go').textContent=on?'트리로 돌아가기':'눈사람 만들러 가기';$('tip').hidden=true;grab=null;
   if(on){coast=drag=null;phi%=TURN;if(phi)go(Math.round(phi/TURN)*TURN,true);$('home').hidden=true;[...flakes].forEach(drop);balls2=[newBall(.36,.72),newBall(.8,.7)];refill=0;talk=.6;$('zoom').hidden=false;if(men.length>5){cam=fitCam();look(cam);setTimeout(()=>{if(field.on&&!pinch&&Math.abs(camTo-fitCam())<.02)look(1)},2600)}else{cam=1;look(1)}note('눈덩이를 끌어서 굴려 보세요. 큰 눈덩이 두 개를 합치면 눈사람이 돼요.')}
@@ -504,7 +528,7 @@ const onField=e=>{const q=cv.getBoundingClientRect();return[e.clientX-q.left,e.c
 box.addEventListener('pointerdown',e=>{if(!field.on||field.z<1||e.button||!e.isPrimary||e.target.closest('form,header,#strip'))return;const[x,y]=onField(e);let best=null,bd=1e9;
   for(const b of balls2){const o=seen(b),d=Math.hypot(o.x-x,o.y-o.r-y);if(d<Math.max(o.r*1.3,30)&&d<bd){best=b;bd=d}}
   if(best){look(1);grab=best;grab.told=0;grab.id=e.pointerId;{const o=seen(best);grab.ox=o.x-x;grab.oy=o.y-y;grab.at=[x,y]}box.setPointerCapture(e.pointerId);box.classList.add('grab');return}
-  const m=men.filter(m=>shownMan(m)&&Math.abs(m.x-x)<Math.max(m.half||20,22)&&y<m.y+6&&y>m.y-(m.top||60)).sort((p,q)=>q.y-p.y)[0];if(m){speak(m);pick2(m.mine?m:null)}else pick2(null)});
+  const m=men.filter(m=>shownMan(m)&&Math.abs(m.x-x)<Math.max(m.half||20,22)&&y<m.y+6&&y>m.y-(m.top||60)).sort((p,q)=>q.y-p.y)[0];if(m){speak(m);pick2(m.mine||m.key?m:null)}else pick2(null)});
 // 멀리서 잡으면 카메라가 다가오는 동안에도 눈덩이가 손가락 밑에 있게 한다
 const follow=()=>steer(grab,...ground(grab.at[0]+grab.ox,grab.at[1]+grab.oy));
 const steer=(b,x,y)=>{const r=b.r*U*near(b.y);b.tx=cl(x,r,W-r);b.ty=cl(y,hz+ch*3,G-52)};
@@ -538,7 +562,7 @@ function drawWood(t){const W1=wood.w,cx=W1/2,nxw=Math.ceil(W1/cw),nyw=Math.ceil(
     const tilt=calm?0:Math.sin(t*1.1+e.ph)*2.4+wood.v*3;e.style.transform=`translate(${x-wood.tw/2}px,${y}px) scale(${sc}) rotate(${cl(tilt,-14,14)}deg)`;e.style.zIndex=Math.round(z*100);const br=(.38+.62*z).toFixed(1);if(e.br!==br){e.br=br;e.style.filter=br>=1?'':`brightness(${br})`}e.tabIndex=z>.75?0:-1;
     gq.fillStyle=`rgba(238,232,214,${.3+.6*z})`;for(let q=1;q<=3;q++)gq.fillText('¦',x,y+5-q*ch*sc)}
   for(const[id,e]of wood.els)if(!seen.has(id)){e.remove();wood.els.delete(id)}}
-function readTag(w){const r=$('read');r.hidden=false;$('readto').textContent=TO[w.to];$('readt').textContent=w.t}
+function readTag(w){const r=$('read');r.hidden=false;const own=!!mineKeys[w.id];$('readto').textContent=TO[w.to]+(own?' · 내가 쓴 글':'');$('readt').textContent=w.t;$('readd').hidden=!own;if(own)eraser($('readd'),async()=>{await wipe(w);r.hidden=true;label()})}
 function openGrove(){gv.showModal();gv.classList.add('in');$('read').hidden=true;growWood();wood.a=0;wood.v=0;wood.t=9;label();let last=0;
   const loop=ms=>{if(!gv.open)return;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(gv.clientWidth!==wood.w||gv.clientHeight!==wood.h)growWood();
     if(!wood.drag&&wood.t<COAST){const u=1-wood.t/COAST;wood.a+=wood.v*u*u*dt;wood.t+=dt;if(wood.t>=COAST)wood.v=0}
