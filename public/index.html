@@ -16,6 +16,7 @@
 <link rel="alternate icon" type="image/png" href="/favicon.png">
 <meta name="claude:search" content="새해와 설날까지 카운트다운하며 익명으로 소원이나 한 마디를 남기는 연말 페이지. 남긴 글은 암호처럼 뒤섞인 글자로 나타나 눈처럼 천천히 내려오면서 풀린다. 검은 화면에 HAPPY NEW YEAR, 트리, 청사초롱을 단 한옥이 오직 글자만으로 그려지고 트리는 입체로 천천히 돌며 화면을 끌면 한옥과 트리가 회전판처럼 돌고 해 뜰 때와 질 때 노을이 지는 아스키 아트 페이지다. 롤링페이퍼, 방명록, 타자연습 산성비와 비슷하다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="새해 소원">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.0/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=JetBrains+Mono:wght@800&display=swap">
 <style>
@@ -36,6 +37,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 main>*:not(canvas){position:relative}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px max(16px,3vw)}
 h1{font-size:20px;margin:0;font-weight:400}
+#full svg{display:block;fill:#ffe9b0;shape-rendering:crispEdges}#full .o,:root:fullscreen #full .i{display:none}:root:fullscreen #full .o{display:block}
 header button{padding:0 10px;text-decoration:underline;text-underline-offset:5px;font-size:15px}
 header *{white-space:nowrap}
 @media(max-width:679px){main #dday{font-size:29px}}
@@ -59,7 +61,7 @@ main>.say{position:absolute;left:0;top:0;margin:0;max-width:min(210px,56vw);padd
 </style>
 <main>
 <canvas id="scene" aria-hidden="true"></canvas>
-<header><h1 class="px">2027 새해 소원 빌기</h1><div><button id="peek" type="button">설날 미리 보기</button><button id="open" type="button">소원나무</button><button id="ask" type="button" aria-label="도움말 다시 보기"><svg width="22.5" height="21" viewBox="0 0 15 14" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1z"/></svg></button></div></header>
+<header><h1 class="px">2027 새해 소원 빌기</h1><div><button id="peek" type="button">설날 미리 보기</button><button id="open" type="button">소원나무</button><button id="full" type="button" aria-label="전체 화면" hidden><svg width="19.5" height="19.5" viewBox="0 0 13 13" aria-hidden="true"><path class="i" d="M0 0h1v1h-1zM12 0h1v1h-1zM0 12h1v1h-1zM12 12h1v1h-1zM1 0h1v1h-1zM11 0h1v1h-1zM1 12h1v1h-1zM11 12h1v1h-1zM2 0h1v1h-1zM10 0h1v1h-1zM2 12h1v1h-1zM10 12h1v1h-1zM3 0h1v1h-1zM9 0h1v1h-1zM3 12h1v1h-1zM9 12h1v1h-1zM0 1h1v1h-1zM12 1h1v1h-1zM0 11h1v1h-1zM12 11h1v1h-1zM0 2h1v1h-1zM12 2h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 3h1v1h-1zM12 3h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1z"/><path class="o" d="M3 0h1v1h-1zM9 0h1v1h-1zM3 12h1v1h-1zM9 12h1v1h-1zM3 1h1v1h-1zM9 1h1v1h-1zM3 11h1v1h-1zM9 11h1v1h-1zM3 2h1v1h-1zM9 2h1v1h-1zM3 10h1v1h-1zM9 10h1v1h-1zM3 3h1v1h-1zM9 3h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM0 3h1v1h-1zM12 3h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM2 3h1v1h-1zM10 3h1v1h-1zM2 9h1v1h-1zM10 9h1v1h-1z"/></svg></button><button id="ask" type="button" aria-label="도움말 다시 보기"><svg width="22.5" height="21" viewBox="0 0 15 14" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1z"/></svg></button></div></header>
 <div id="sign"><span class="vh">HAPPY NEW YEAR 글자 간판. 한 마디가 올라오거나 시간이 지날수록 채워지고 1월 1일 0시에 완성됩니다.</span><div id="count"><p id="dday" class="px">새해까지</p><p id="sub"></p></div></div>
 <div id="air"></div><div id="strip"><button id="go" type="button">눈사람 만들러 가기</button><p id="tip">← 끌어서 돌려 보기 →</p><button id="zoom" type="button" hidden>멀리 보기</button></div><button id="home" type="button" aria-label="제자리로" hidden>↺ <u>제자리로</u></button>
 <style>
@@ -285,7 +287,7 @@ $('peek').onclick=()=>{peek=peek>Date.now()?0:Date.now()+9000;clock();if(peek&&!
 
 /* ---------- 암호로 내려오는 한 마디 ---------- */
 const CHO='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ01#%&$?<>{}=+',R=Math.random,air=$('air'),flakes=[];
-const scramble=(t,k)=>[...t].map((c,i)=>i<k||c===' '?c:CHO[R()*CHO.length|0]).join('');
+const scramble=(t,k)=>[...t].map((c,i)=>i<k||c===' '||c==='\u00a0'?c:CHO[R()*CHO.length|0]).join('');
 let bag=[],next=0,fresh=[]; // fresh: 방금 도착해서 순서를 기다리지 않고 먼저 내려올 글
 function pick(){if(!bag.length)bag=[...wishes,...(wishes.length?[]:HINTS.map((t,i)=>({id:'h'+i,t,hint:1})))].sort(()=>R()-.5);
   const w=bag.pop();return w.hint||wishes.some(x=>x.id===w.id)?w:null}
@@ -295,10 +297,10 @@ function drop(f){f.el.remove();const i=flakes.indexOf(f);if(i>=0)flakes.splice(i
 function fall(w,mine){const W=air.clientWidth,n=Math.max(2,Math.floor(W/195)),free=[...Array(n).keys()].filter(l=>!flakes.some(f=>f.lane===l&&f.y<110));
   if(!free.length&&!mine)return false;
   const lane=free.length?free[R()*free.length|0]:R()*n|0,el=document.createElement('button');el.type='button';
-  el.className='w px'+(w.hint?' hint':'')+(mine?' mine':'');el.setAttribute('aria-label',w.t);const txt=`* ${w.t} *`;el.textContent=txt;air.append(el);
-  const bw=el.offsetWidth,f={id:w.id,t:txt,el,lane,y:-10,x:Math.max(8,Math.min(W-bw-8,lane*W/n+R()*Math.max(0,W/n-bw))),v:17+R()*10,age:0,ph:R()*6,step:-1,hh:el.offsetHeight,mine:!!mine,len:[...txt].length};
+  el.className='w px'+(w.hint?' hint':'')+(mine?' mine':'');el.setAttribute('aria-label',w.t);const txt=`*\u00a0${w.t}\u00a0*`;el.textContent=txt;air.append(el);
+  const bw=el.offsetWidth,f={id:w.id,t:txt,el,lane,y:-10,x:Math.max(8,Math.min(W-bw-8,lane*W/n+R()*Math.max(0,W/n-bw))),v:17+R()*10,age:0,ph:R()*6,step:-1,hh:el.offsetHeight,bw,mine:!!mine,len:[...txt].length};
   el.style.width=Math.ceil(bw)+1+'px';el.textContent=scramble(txt,0);
-  el.onclick=()=>{if(w.hint){$('msg').placeholder=w.t;$('msg').focus();drop(f);return}f.held=f.held?0:1;el.classList.toggle('held',!!f.held);f.age=99};
+  el.onclick=()=>{if(w.hint){$('msg').placeholder=w.t;$('msg').focus();drop(f);return}f.held=f.held?0:3;f.out=0;el.classList.toggle('held',!!f.held);f.age=Math.max(f.age,f.full)};
   // 다 풀리고 3초 읽을 때까지 바닥에 닿지 않게, 긴 글일수록 천천히 내려온다. 같은 줄의 앞 글도 앞지르지 않는다
   f.v=Math.min(f.v,(air.clientHeight-f.hh-20)/(f.full=1.33+f.len/10.8+3),...flakes.filter(o=>o.lane===lane).map(o=>o.v));
   flakes.push(f);return true}
@@ -306,13 +308,15 @@ function still(){air.textContent='';if(known<0)return;const n=Math.max(1,Math.fl
 function moveFlakes(dt,now){const H=air.clientHeight;
   if(fresh.length&&!field.on&&now>next-900&&flakes.length<(air.clientWidth<600?6:10)){const w=fresh[0];if(!wishes.some(x=>x.id===w.id)||flakes.some(f=>f.id===w.id)||fall(w)){fresh.shift();next=now+1500}}
   else if(now>next&&(known>=0||now>6e3)&&flakes.length<(air.clientWidth<600?4:8)){const w=pick();if(w&&!flakes.some(f=>f.id===w.id))fall(w);next=now+1500+R()*1100}
-  for(const f of [...flakes]){if(!f.held){f.age+=dt;f.y=Math.min(f.y+f.v*dt,H-f.hh-4)}
+  for(const f of [...flakes]){// 누른 글은 3초 동안 멈췄다가 다시 내려온다. 위에서 뒤따라오던 글은 겹치지 않게 기다린다
+    if(f.held){f.held-=dt;if(f.held<=0){f.held=0;f.el.classList.remove('held')}}
+    else{f.age+=dt;if(!flakes.some(o=>o.held&&o.x<f.x+f.bw+10&&f.x<o.x+o.bw+10&&o.y>f.y&&o.y-f.y<f.hh+12))f.y=Math.min(f.y+f.v*dt,H-f.hh-4)}
     // 바닥까지 가지 않고 3분의 2쯤에서 사라진다. 긴 글은 다 풀리고 3초 읽을 시간을 준다
     if(!f.held&&f.age>f.full&&(f.y>H*.62||f.y>H-f.hh-30))f.out=(f.out||0)+dt;if(f.out>1){drop(f);continue}
-    const s=Math.floor(Math.max(0,f.age-1.33)*10.8);
+    const s=f.held?f.len:Math.floor(Math.max(0,f.age-1.33)*10.8);
     if(f.step<f.len&&(s!==f.step||R()<.12)){f.step=s;f.el.textContent=scramble(f.t,s)}
     f.el.style.opacity=f.held?1:Math.min(1,f.age*1.5,1-(f.out||0));
-    f.el.style.transform=`translate(${f.x+(f.held?0:Math.sin(f.age*.7+f.ph)*5)}px,${f.y}px)`}}
+    f.el.style.transform=`translate(${f.x+Math.sin(f.age*.7+f.ph)*5}px,${f.y}px)`}}
 
 /* ---------- 장면: 화면에 보이는 건 전부 글자다 ----------
    한옥, 복주머니, 눈밭은 보이지 않는 색 설계도를 칸마다 읽어 글자로 바꾸고, 트리는 원뿔 표면을 칸마다 계산해 돌린다. */
@@ -441,7 +445,7 @@ function drawTree(){tq.clearRect(0,0,W,H);setup(tq);const{buf,spots}=calcScene()
   tq.fillStyle='#000';for(const i of buf.keys())tq.fillRect(i%nx*cw-.3,Math.floor(i/nx)*ch-.3,cw+.6,ch+.6);
   for(const[i,v]of buf){const x=(i%nx+.5)*cw,y=(Math.floor(i/nx)+.5)*ch,heat=hot.get(i)||0;tq.globalAlpha=1-heat*.9;tq.fillStyle=css(v);tq.fillText(v[3]||ramp1(v,i),x,y);
     if(heat>0){tq.globalAlpha=heat;tq.fillStyle='#fff';tq.fillText(NOISE[R()*NOISE.length|0],x,y)}}
-  tq.globalAlpha=1;tq.globalCompositeOperation='lighter';for(const[k,x,y,al]of spots)glow(tq,k,x,y,(W<500?11:15)*(1-.5*zz()),Math.max(0,al));tq.globalCompositeOperation='source-over'}
+  tq.globalAlpha=1;tq.globalCompositeOperation='lighter';for(const[k,x,y,al]of spots)glow(tq,k,x,y,(W<500?11:15)*(1-.5*zz()),Math.max(0,al)*dusky()**1.5);tq.globalCompositeOperation='source-over'}
 
 const smooth=v=>{v=cl(v);return v*v*(3-2*v)};
 const NOISE='01#%&$?/\\<>{}[]=+*',isOn=o=>o.h<(o.sign?sl:lv);
@@ -549,7 +553,9 @@ function manArt(m,k0){const f=m.f*k0,R=m.b*f,r=m.h*f,w=Math.ceil(R*4.2+20),h=Mat
 function bake(m){const{D,w,h}=m.art,q=m.f*(m.pop||1)/m.art.f,out=[],X0=m.x-w*q/2,Y0=m.y-h*q;m.top=m.top0*m.f;m.half=m.half0*m.f;
   for(let cy=Math.max(0,Math.floor(Y0/ch));cy<=Math.min(ny-1,m.y/ch);cy++)for(let cx=Math.max(0,Math.floor(X0/cw));cx<=Math.min(nx-1,(X0+w*q)/cw);cx++){const u=Math.floor(((cx+.5)*cw-X0)/q),v=Math.floor(((cy+.5)*ch-Y0)/q);if(u<0||v<0||u>=w||v>=h)continue;const o=(v*w+u)*4;if(D[o+3]<120)continue;const c3=[D[o],D[o+1],D[o+2]];out.push([cy*nx+cx,...c3,lum(c3)<.17?'o':''])}
   return out}
-function drawField(buf){if(field.z<.55)return;const live=field.z>=1;
+// 눈밭에서는 뒤에 있는 한옥과 트리를 어둡게 낮춰서 앞의 눈사람이 또렷하게 보인다
+const dusky=()=>1-.72*zz();
+function drawField(buf){const D0=dusky();if(D0<1)for(const[i,v]of buf)buf.set(i,[v[0]*D0,v[1]*D0,v[2]*D0,v[3],v[4]]);if(field.z<.55)return;const live=field.z>=1;
   if(cam>.97)for(const[i,v]of trail)if(!buf.has(i))buf.set(i,[40+30*v,62+40*v,84+50*v,'.','trail']);
   if(live||field.on)[...men.map(m=>({y:m.y,m})),...balls2.map(b=>({y:b.y,b}))].sort((p,q)=>!!p.b-!!q.b||p.y-q.y).forEach(({m,b})=>{if(b)return drawBall(buf,b);
     const pop=m.age<.6?Math.max(.15,1+Math.sin(m.age/.6*Math.PI*1.5+Math.PI)*-(1-m.age/.6)*.9-(1-m.age/.6)*.5):1;if(m.x<-90||m.x>W+90){m.cells??=[];m.rough=1;return}m.pop=pop;const moving=zooming()||panning||m.slide||m.age<.7;if(!m.art)m.cells=manArt(m,1);else if(moving){m.cells=bake(m);m.rough=1}else if(!m.cells||m.rough){m.rough=0;m.cells=manArt(m,1)}const D=m.dim??1;if(D<.04)return;for(const q of m.cells)buf.set(q[0],[q[1]*D,q[2]*D,q[3]*D,q[4],'man'])})}
@@ -698,9 +704,9 @@ function fireworks(dt,t){
     c.fillStyle=q<.12?'#ffffff':o.col;c.globalAlpha=(1-q)*.4;put('.',bx,by);c.globalAlpha=Math.min(1,(1-q)*1.5)*(q>.6&&R()<.3?.35:1);put(q<.25?'@':q<.5?'*':q<.78?'+':'.',o.x,o.y)}
   c.globalAlpha=1}
 function lightUp(t){ // 빛 번짐과 복주머니의 '복'
-  const zm=1-(1-far())*zz();  c.globalCompositeOperation='lighter';const tw=.94+.06*Math.sin(t*2);glow(c,4,star.x,star.y,210*tree.K*zm,(.03+.51*deco.s)*tw);glow(c,4,star.x,star.y,95*tree.K*zm,(.03+.42*deco.s)*tw);
-  for(const l of shown?.lamps||[])glow(c,1,l[0],l[1],(72*tree.K+10)*zm,.3);c.globalCompositeOperation='source-over';
-  c.textAlign='center';c.textBaseline='middle';for(const o of luck){const z=Math.round(o.r*.95);c.font=`${z}px Galmuri11,monospace`;c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#000';c.strokeText('복',o.x,o.y);c.fillStyle='#ffe9a6';c.fillText('복',o.x,o.y)}}
+  const zm=1-(1-far())*zz();  c.globalCompositeOperation='lighter';const tw=(.94+.06*Math.sin(t*2))*dusky();glow(c,4,star.x,star.y,210*tree.K*zm,(.03+.51*deco.s)*tw);glow(c,4,star.x,star.y,95*tree.K*zm,(.03+.42*deco.s)*tw);
+  for(const l of shown?.lamps||[])glow(c,1,l[0],l[1],(72*tree.K+10)*zm,.3*dusky());c.globalCompositeOperation='source-over';
+  c.textAlign='center';c.textBaseline='middle';c.globalAlpha=dusky();for(const o of luck){const z=Math.round(o.r*.95);c.font=`${z}px Galmuri11,monospace`;c.lineWidth=5;c.lineJoin='round';c.strokeStyle='#000';c.strokeText('복',o.x,o.y);c.fillStyle='#ffe9a6';c.fillText('복',o.x,o.y)}c.globalAlpha=1}
 // 노을: 성남 기준 해 뜨는 시각엔 빨강, 지는 시각엔 보라. 서서히 번졌다 사라진다 (#dawn, #dusk 로 열면 미리 보기)
 const HUE={dawn:{st:[[0,[22,10,26]],[.3,[74,18,40]],[.55,[168,36,44]],[.78,[236,84,48]],[1,[255,186,96]]],sun:[255,232,160],rim:[255,130,70]},dusk:{st:[[0,[12,10,34]],[.3,[44,24,92]],[.55,[104,48,160]],[.78,[178,82,190]],[1,[255,150,178]]],sun:[255,236,208],rim:[250,128,190]}};
 function sunTimes(n){const day=Math.floor((n+324e5)/DAY),B=(day-Date.UTC(2026,11,31)/DAY+364)*TURN/365,rad=Math.PI/180,dec=.006918-.399912*Math.cos(B)+.070257*Math.sin(B)-.006758*Math.cos(2*B)+.000907*Math.sin(2*B),eq=229.18*(.000075+.001868*Math.cos(B)-.032077*Math.sin(B)-.014615*Math.cos(2*B)-.040849*Math.sin(2*B)),
@@ -747,6 +753,13 @@ function frame(ms){if($('grove').open){prev=ms;requestAnimationFrame(frame);retu
   for(const f of snow){f.y+=f.v*dt;if(f.y>G+8){f.y=-6;f.x=R()*W}}
   if(intro>1.6&&!field.on)moveFlakes(dt,ms);paint(dt,ms/1000);requestAnimationFrame(frame)}
 
+/* ---------- 전체 화면: 브라우저는 누르기 전에는 허락하지 않는다. 그래서 휴대폰에서는 처음 누르는 순간 켠다 ---------- */
+{const el=document.documentElement,b=$('full'),can=!!(el.requestFullscreen&&document.fullscreenEnabled),on=()=>el.requestFullscreen({navigationUI:'hide'});
+  b.hidden=!can;b.onclick=()=>document.fullscreenElement?document.exitFullscreen():on().catch(()=>{b.hidden=true;note('이 앱에서는 전체 화면을 쓸 수 없어요.')});
+  document.addEventListener('fullscreenchange',()=>b.setAttribute('aria-label',document.fullscreenElement?'전체 화면 끄기':'전체 화면'));
+  // 글을 쓰거나 공유하려고 누른 것이면 건너뛰고 다음 번에 켠다. 한 번 켠 뒤에는 직접 끄면 다시 켜지 않는다
+  if(can&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',function first(e){if(e.target.closest('#full,form,#gact,#pic,#sure,a'))return;document.removeEventListener('click',first,true);if(!document.fullscreenElement)on().catch(()=>{})},true)}
+
 clock();setInterval(clock,1000);
 lv=level(Date.now());sl=signLevel(Date.now());trim(9);layout();
 const ro=new ResizeObserver(()=>{if(cv.parentElement.clientWidth!==W||cv.parentElement.clientHeight!==H){layout();if(calm)(stamp(),paint(0,0))}});ro.observe(cv.parentElement);
@@ -759,7 +772,7 @@ live?.ready?.(d=>{if(d?.t){$('msg').value=d.t;$('msg').oninput()}if(TO[d?.to])$(
 </script><!-- 도움말 -->
 <style>
 @media(max-width:404px){main fieldset{column-gap:6px}label.r{font-size:12px!important;gap:3px!important}label.r input{width:13px!important;height:13px!important}#share,#shot{font-size:12px!important;gap:2px!important;letter-spacing:-.4px}#share svg,#shot svg{width:11px;height:11px}form .act{gap:7px!important}}
-@media(max-width:340px){h1{font-size:13px}header button{font-size:11px;padding:0 4px}}
+header:not(#grove header)>div{display:flex;align-items:center}#full{padding:0 6px}#full,#ask{flex:none}@media(max-width:404px){header:not(#grove header){gap:4px}header:not(#grove header) button{padding:0 3.5px!important}}@media(max-width:374px){header h1{font-size:13px}}@media(max-width:340px){h1{font-size:13px}header button{font-size:11px;padding:0 4px}#full{display:none}}
 #help{position:fixed;inset:0;margin:auto;width:min(348px,calc(100vw - 32px));height:max-content;max-height:calc(100dvh - 24px);overflow:hidden auto;padding:0;border:1px solid #ffe9b0;background:#000;color:#eaf6ff}
 #help::backdrop{background:#000000a6}
 #help canvas{position:static;display:block;width:100%;height:auto;pointer-events:none}
