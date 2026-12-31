@@ -125,7 +125,7 @@ dialog::backdrop{background:#000b}
 @media(max-width:600px){#gact{left:8px;right:8px;justify-content:space-between}#gact button{font-size:13px;gap:4px}#ghint{font-size:13px;padding:4px 6px}}@media(max-width:350px){#gact button{padding:0 2px}#ghint{font-size:12px;letter-spacing:-.4px}}
 </style>
 <dialog id="grove" aria-labelledby="gt"><canvas id="gtree" aria-hidden="true"></canvas><header><div><h2 id="gt" class="px">소원나무</h2><p id="gcount"></p></div><div><button id="glist" type="button">목록으로 보기</button><button id="gback" type="button">돌아가기</button></div></header>
-<div id="tags"></div><p id="gempty" hidden>첫 한 마디를 남기면 여기에 달려요</p><p id="ghint">← 끌어서 나무 돌리기 →</p><div id="gact"></div><p id="gsay" role="status"></p>
+<div id="tags"></div><p id="gempty" hidden>첫 소원을 남기면 여기에 달려요</p><p id="ghint">← 끌어서 나무 돌리기 →</p><div id="gact"></div><p id="gsay" role="status"></p>
 <div id="read" hidden><p id="readto"></p><p id="readt" class="px"></p><div class="rb"><button id="readx" type="button">닫기</button><button id="readd" type="button" hidden>지우기</button></div></div></dialog>
 <style>
 #sure{width:min(348px,calc(100vw - 32px));padding:22px 20px 18px;border:1px solid #ffe9b0;background:#000;color:#eaf6ff}#sure::backdrop{background:#000000a6}
@@ -134,7 +134,7 @@ dialog::backdrop{background:#000b}
 </style>
 <dialog id="sure" aria-labelledby="sureh"><h2 id="sureh" class="px"></h2><p id="surew"></p><p id="suret" class="px"></p><div class="b"><button id="sureno" type="button" class="px">고치기</button><button id="sureok" type="button" class="px"></button></div></dialog>
 <dialog id="pic" aria-labelledby="pich"><div class="h"><h2 id="pich" class="px">찰칵! 캡처됐어요</h2><button id="picx" type="button">닫기</button></div><img id="picimg" alt="방금 찍은 새해 풍경 사진"><p id="picmsg" role="status"></p><div class="b"><a id="picdl" class="px" download="2027-새해-소원.png">다운로드</a><button id="picgo" type="button" class="px">자랑하기</button></div></dialog>
-<dialog id="dlg" aria-labelledby="lt"><div class="bar"><h2 id="lt" class="px">모인 한 마디</h2><button id="shut" type="button">닫기</button></div>
+<dialog id="dlg" aria-labelledby="lt"><div class="bar"><h2 id="lt" class="px">모인 소원</h2><button id="shut" type="button">닫기</button></div>
 <input id="key" type="password" placeholder="관리 비밀번호" aria-label="관리 비밀번호" autocomplete="off" hidden><ul id="list"></ul></dialog>
 <script>
 {
@@ -646,7 +646,7 @@ function openGrove(){gv.showModal();gv.classList.add('in');$('read').hidden=true
   const loop=ms=>{if(!gv.open)return;const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(gv.clientWidth!==wood.w||gv.clientHeight!==wood.h)growWood();
     if(!wood.drag&&wood.t<COAST){const u=1-wood.t/COAST;wood.a+=wood.v*u*u*dt;wood.t+=dt;if(wood.t>=COAST)wood.v=0}
     if(ms-wood.spun>(wood.drag||wood.t<COAST?28:95)){wood.spun=ms;drawWood(ms/1000)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-function label(){$('gcount').textContent=wishes.length?`한 마디 ${wishes.length}개가 달려 있어요`:'아직 달린 한 마디가 없어요';$('gempty').hidden=!!wishes.length;$('ghint').hidden=wishes.length<2}
+function label(){$('gcount').textContent=wishes.length?`소원 ${wishes.length}개가 달려 있어요`:'아직 달린 소원이 없어요';$('gempty').hidden=!!wishes.length;$('ghint').hidden=wishes.length<2}
 gv.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||e.target.closest('header,#read,#gact'))return;$('read').hidden=true;wood.moved=false;wood.t=9;wood.v=0;wood.drag={id:e.pointerId,x:e.clientX,a:wood.a,log:[]}});
 gv.addEventListener('pointermove',e=>{const d=wood.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;if(!wood.moved){if(Math.abs(dx)<7)return;wood.moved=true;gv.setPointerCapture(e.pointerId);$('ghint').hidden=true}wood.a=d.a-dx/(wood.R*wood.step);d.log.push([performance.now(),wood.a]);if(d.log.length>12)d.log.shift()});
 for(const k of['pointerup','pointercancel'])gv.addEventListener(k,()=>{const d=wood.drag;if(!d)return;wood.drag=null;const now=performance.now(),l=d.log.filter(q=>now-q[0]<100);if(!calm&&l.length>1){wood.v=cl((l.at(-1)[1]-l[0][1])/Math.max(.016,(now-l[0][0])/1000),-22,22);wood.t=0}});
