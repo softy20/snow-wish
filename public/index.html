@@ -399,7 +399,7 @@ function plotSeats(){const du=(W<500?150:180)/W,H=G-hz,front=cl((H+90*U)/Math.ma
 function sit(m,near){const used=new Set(men.filter(o=>o!==m).map(o=>o.seat)),free=seats.map((_,i)=>i).filter(i=>!used.has(i));m.seat=near?free.slice(0,60).sort((p,q)=>Math.hypot(seats[p].u-m.u,(seats[p].v-m.v)*.5)+seats[p].key*.6-Math.hypot(seats[q].u-m.u,(seats[q].v-m.v)*.5)-seats[q].key*.6)[0]:free[0]}
 const spot=m=>{m.x=W/2+(m.u-.5)*W*cam;m.y=hz+m.v*cam*(G-hz);m.f=(.62+.38*m.v)*cam*U},shownMan=m=>m.x>-10&&m.x<W+10&&m.y<G+(m.top||60)*.5;
 const fitCam=()=>cl(Math.min(.78,...men.map(m=>{const q=seats[m.seat]||m;return Math.min(.46/Math.max(.05,Math.abs(q.u-.5)),.93/q.v)})),.3,1);
-function look(z,back=0){camTo=cl(z,.3,1);camBack=back;if(calm)cam=camTo;$('zoom').textContent=camTo<.9?'가까이 보기':'멀리 보기'}
+function look(z,back=0){camTo=cl(z,.3,1);camBack=back;if(calm&&cam!==camTo){cam=camTo;for(const m of men){spot(m);m.cells=null}}$('zoom').textContent=camTo<.9?'가까이 보기':'멀리 보기'}
 function peekAt(m){const q=seats[m.seat];if(q)look(Math.min(1,.44/Math.max(.05,Math.abs(q.u-.5)),.9/q.v),3.2)}
 let hz=0,men=[],balls2=[],trail=new Map(),grab=null,sel=null,refill=0,talk=0,U=1;
 const zz=()=>smooth(field.z),near=y=>.62+.38*cl((y-hz)/(G-hz)),MAXR=46,MINR=20;
@@ -413,7 +413,9 @@ const newBall=(u,v)=>({u,v,x:u*W,y:hz+v*(G-hz),tx:u*W,ty:hz+v*(G-hz),r:12,born:0
 // 눈덩이 겉면을 굴러간 방향으로 돌린다
 function roll(b,dx,dy,r){const d=Math.hypot(dx,dy);if(d<.01)return;const t=d/r,C=Math.cos(t),S=Math.sin(t),ax=-dy/d,ay=dx/d,k=1-C,Q=[C+ax*ax*k,ax*ay*k,ay*S,ax*ay*k,C+ay*ay*k,-ax*S,-ay*S,ax*S,C],M=b.M;
   b.M=[0,1,2].flatMap(i=>[0,1,2].map(j=>Q[i*3]*M[j]+Q[i*3+1]*M[3+j]+Q[i*3+2]*M[6+j]))}
-function drawBall(buf,b){const r=b.r*U*near(b.y)*(b.born<.4?smooth(b.born/.4):1),cy=b.y-r,M=b.M;if(r<2)return;
+// 눈덩이가 카메라를 거쳐 화면에 보이는 자리와 크기. 멀리서도 찾을 수 있게 최소 크기를 둔다
+const seen=b=>({x:W/2+(b.x-W/2)*cam,y:hz+(b.y-hz)*cam,r:Math.max(b.r*U*near(b.y)*cam,ch*1.3)}),ground=(x,y)=>[W/2+(x-W/2)/cam,hz+(y-hz)/cam];
+function drawBall(buf,o){const b=seen(o),r=b.r*(o.born<.4?smooth(o.born/.4):1),cy=b.y-r,M=o.M;if(r<2)return;
   for(let y=Math.floor((cy-r)/ch);y<=(cy+r)/ch;y++)for(let x=Math.floor((b.x-r)/cw);x<=(b.x+r)/cw;x++){if(x<0||x>=nx||y<0||y>=ny)continue;const X=((x+.5)*cw-b.x)/r,Y=((y+.5)*ch-cy)/r,q=X*X+Y*Y;if(q>1.02)continue;const Z=Math.sqrt(Math.max(0,1-q)),
     p=M[0]*X+M[3]*Y+M[6]*Z,s=M[1]*X+M[4]*Y+M[7]*Z,o=M[2]*X+M[5]*Y+M[8]*Z,fleck=Math.sin(p*7+1)*Math.sin(s*7+2)*Math.sin(o*7)>.22?.62:1,l=cl(.42+.6*(-.45*X-.5*Y+.72*Z))*fleck;buf.set(y*nx+x,[120+135*l,150+105*l,185+70*l,'#%@&'[(l*3.9)|0],'ball'])}}
 // 눈사람: 눈, 코, 팔, 목도리, 모자는 합칠 때 정해진다. hat 0 털모자 1 갓 2 귀마개 3 족두리 4 양
@@ -443,13 +445,13 @@ function bake(m){const{D,w,h}=m.art,q=m.f*(m.pop||1)/m.art.f,out=[],X0=m.x-w*q/2
   return out}
 function drawField(buf){if(field.z<.55)return;const live=field.z>=1;
   if(cam>.97)for(const[i,v]of trail)if(!buf.has(i))buf.set(i,[40+30*v,62+40*v,84+50*v,'.','trail']);
-  if(live||field.on)[...men.map(m=>({y:m.y,m})),...(cam>.82?balls2:[]).map(b=>({y:b.y,b}))].sort((p,q)=>!!p.b-!!q.b||p.y-q.y).forEach(({m,b})=>{if(b)return drawBall(buf,b);
+  if(live||field.on)[...men.map(m=>({y:m.y,m})),...balls2.map(b=>({y:b.y,b}))].sort((p,q)=>!!p.b-!!q.b||p.y-q.y).forEach(({m,b})=>{if(b)return drawBall(buf,b);
     const pop=m.age<.6?Math.max(.15,1+Math.sin(m.age/.6*Math.PI*1.5+Math.PI)*-(1-m.age/.6)*.9-(1-m.age/.6)*.5):1;m.pop=pop;const moving=zooming()||m.slide||m.age<.7;if(!m.art)m.cells=manArt(m,1);else if(moving){m.cells=bake(m);m.rough=1}else if(!m.cells||m.rough){m.rough=0;m.cells=manArt(m,1)}if(!shownMan(m))return;for(const q of m.cells)buf.set(q[0],[q[1],q[2],q[3],q[4],'man'])})}
 function tickField(dt){const w=field.z;field.z=calm?+field.on:cl(field.z+(field.on?dt:-dt)/1.1);if(!field.on){if(field.z<=0&&w>0){balls2=[];trail.clear()}return}
   if(camBack>0&&(camBack-=dt)<=0)look(1);if(zooming())cam+=(camTo-cam)*Math.min(1,dt*3.4);else cam=camTo;
   for(const m of men){m.age+=dt;const q=seats[m.seat];m.slide=false;if(q&&Math.abs(q.u-m.u)+Math.abs(q.v-m.v)>.004){const k=Math.min(1,dt*3);m.u+=(q.u-m.u)*k;m.v+=(q.v-m.v)*k;m.slide=true}else if(q&&m.u!==q.u){m.u=q.u;m.v=q.v;m.cells=null}spot(m)}for(const b of balls2)b.born+=dt;for(const[i,v]of trail)v<=dt/25?trail.delete(i):trail.set(i,v-dt/25);
-  if(field.z>=1&&cam>.95&&balls2.length<2&&(refill-=dt)<=0){const free=[[.36,.72],[.64,.72],[.84,.7],[.5,.74]].sort((p,q)=>clear(q)-clear(p));balls2.push(newBall(...free[0]))}
-  for(const b of balls2){const dx=(b.tx-b.x)*Math.min(1,dt*9),dy=(b.ty-b.y)*Math.min(1,dt*9),d=Math.hypot(dx,dy);if(d<.05)continue;const r=b.r*U*near(b.y);b.x+=dx;b.y+=dy;b.u=b.x/W;b.v=(b.y-hz)/(G-hz);roll(b,dx,dy,r);b.r=Math.min(MAXR,b.r+d*.04/U);
+  if(field.z>=1&&balls2.length<2&&(refill-=dt)<=0){const free=[[.36,.72],[.64,.72],[.84,.7],[.5,.74]].sort((p,q)=>clear(q)-clear(p));balls2.push(newBall(...free[0]))}
+  if(grab?.at&&zooming())follow();for(const b of balls2){const dx=(b.tx-b.x)*Math.min(1,dt*9),dy=(b.ty-b.y)*Math.min(1,dt*9),d=Math.hypot(dx,dy);if(d<.05)continue;const r=b.r*U*near(b.y);b.x+=dx;b.y+=dy;b.u=b.x/W;b.v=(b.y-hz)/(G-hz);roll(b,dx,dy,r);b.r=Math.min(MAXR,b.r+d*.04/U);
     for(let x=-r*.55;x<=r*.55;x+=cw){const i=Math.floor((b.y-2)/ch)*nx+Math.floor((b.x+x)/cw);trail.set(i,1)}}
   if(grab)for(const o of balls2)if(o!==grab){const p=grab.r*U*near(grab.y),q=o.r*U*near(o.y),dx=o.x-grab.x,dy=o.y-grab.y;if(Math.hypot(dx,dy*1.7)<(p+q)*.8){if(grab.r>=MINR&&o.r>=MINR){merge(grab,o);break}
     const l=Math.hypot(dx,dy)||1;o.tx=cl(o.x+dx/l*26,q,W-q);o.ty=cl(o.y+dy/l*12,hz+ch*3,G-52);if(!grab.told){grab.told=1;note(o.r<MINR?'다른 눈덩이도 굴려서 키워 주세요.':'눈덩이를 조금 더 굴려 키워 주세요.')}}}
@@ -483,13 +485,15 @@ addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.s
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=null});
 const onField=e=>{const q=cv.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top]};
 box.addEventListener('pointerdown',e=>{if(!field.on||field.z<1||e.button||!e.isPrimary||e.target.closest('form,header,#strip'))return;const[x,y]=onField(e);let best=null,bd=1e9;
-  if(cam>.82)for(const b of balls2){const r=b.r*U*near(b.y),d=Math.hypot(b.x-x,b.y-r-y);if(d<Math.max(r*1.3,30)&&d<bd){best=b;bd=d}}
-  if(best){look(1);grab=best;grab.told=0;grab.id=e.pointerId;grab.ox=best.x-x;grab.oy=best.y-y;box.setPointerCapture(e.pointerId);box.classList.add('grab');return}
+  for(const b of balls2){const o=seen(b),d=Math.hypot(o.x-x,o.y-o.r-y);if(d<Math.max(o.r*1.3,30)&&d<bd){best=b;bd=d}}
+  if(best){look(1);grab=best;grab.told=0;grab.id=e.pointerId;{const o=seen(best);grab.ox=o.x-x;grab.oy=o.y-y;grab.at=[x,y]}box.setPointerCapture(e.pointerId);box.classList.add('grab');return}
   const m=men.filter(m=>Math.abs(m.x-x)<Math.max(m.half||20,22)&&y<m.y+6&&y>m.y-(m.top||60)).sort((p,q)=>q.y-p.y)[0];if(m){speak(m);pick2(m.mine?m:null)}else pick2(null)});
+// 멀리서 잡으면 카메라가 다가오는 동안에도 눈덩이가 손가락 밑에 있게 한다
+const follow=()=>steer(grab,...ground(grab.at[0]+grab.ox,grab.at[1]+grab.oy));
 const steer=(b,x,y)=>{const r=b.r*U*near(b.y);b.tx=cl(x,r,W-r);b.ty=cl(y,hz+ch*3,G-52)};
-box.addEventListener('pointermove',e=>{if(!grab||grab.id!==e.pointerId)return;const[x,y]=onField(e);steer(grab,x+grab.ox,y+grab.oy)});
+box.addEventListener('pointermove',e=>{if(!grab||grab.id!==e.pointerId)return;grab.at=onField(e);follow()});
 for(const t of['pointerup','pointercancel'])box.addEventListener(t,e=>{if(grab?.id!==undefined&&grab.id!==e.pointerId)return;if(field.on){grab=null;box.classList.remove('grab')}});
-addEventListener('keydown',e=>{const d={ArrowLeft:[-26,0],ArrowRight:[26,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key];if(!field.on||!d||!balls2.length||e.target.closest('input,dialog'))return;e.preventDefault();grab=balls2.find(b=>b.r<MINR)||balls2[0];steer(grab,grab.tx+d[0],grab.ty+d[1])});
+addEventListener('keydown',e=>{const d={ArrowLeft:[-26,0],ArrowRight:[26,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key];if(!field.on||!d||!balls2.length||e.target.closest('input,dialog'))return;e.preventDefault();look(1);grab=balls2.find(b=>b.r<MINR)||balls2[0];grab.at=null;steer(grab,grab.tx+d[0],grab.ty+d[1])});
 
 /* ---------- 소원나무: 한 마디가 종이 꼬리표로 달린다. 끌면 나무가 돌고, 많아지면 돌릴수록 새 꼬리표가 이어진다 ---------- */
 const gv=$('grove'),gc=$('gtree'),gq=gc.getContext('2d'),tags=$('tags'),wood={a:0,v:0,t:9,drag:null,pts:[],els:new Map(),key:'',spun:0};
