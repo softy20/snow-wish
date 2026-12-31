@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>눈 대신 한 마디</title>
+<title>2027 새해 소원 빌기</title>
+<meta name="description" content="소원을 빌며 새해를 맞이해요">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2027 새해 소원 빌기">
+<meta property="og:description" content="소원을 빌며 새해를 맞이해요">
+<meta property="og:url" content="https://snow-wish.luminous-u-8.workers.dev/">
+<meta property="og:image" content="https://snow-wish.luminous-u-8.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="글자로 그린 한옥과 트리 위로 HAPPY NEW YEAR와 불꽃이 보이는 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgLTExMDAgMTEwMCAxMTAwIiBzaGFwZS1yZW5kZXJpbmc9ImNyaXNwRWRnZXMiPjxwYXRoIGZpbGw9IiNmNWI0MDAiIHRyYW5zZm9ybT0ic2NhbGUoMSAtMSkiIGQ9Ik0wIDQwMFY1MDBIMTAwVjcwMEgyMDBWNjAwSDMwMFY1MDBIMjAwVjBIMTAwVjQwMFpNMCA5MDBWMTAwMEgxMDBWMTEwMEgyMDBWMTAwMEgzMDBWNzAwSDIwMFY5MDBaTTQwMCAwVjUwMEgxMTAwVjBaTTQwMCA2MDBWOTAwSDExMDBWNjAwWk00MDAgMTAwMFYxMTAwSDExMDBWMTAwMFpNODAwIDIwMFYxMDBIMTAwMFYyMDBaTTgwMCA0MDBWMzAwSDEwMDBWNDAwWk03MDAgMTAwVjIwMEg1MDBWMTAwWk03MDAgMzAwVjQwMEg1MDBWMzAwWk0xMDAwIDcwMFY4MDBINTAwVjcwMFoiLz48L3N2Zz4=">
+<link rel="alternate icon" type="image/png" href="/favicon.png">
 <meta name="claude:search" content="새해와 설날까지 카운트다운하며 익명으로 소원이나 한 마디를 남기는 연말 페이지. 남긴 글은 암호처럼 뒤섞인 글자로 나타나 눈처럼 천천히 내려오면서 풀린다. 검은 화면에 HAPPY NEW YEAR, 트리, 청사초롱을 단 한옥이 오직 글자만으로 그려지고 트리는 입체로 천천히 돌며 화면을 끌면 한옥과 트리가 회전판처럼 돌고 해 뜰 때와 질 때 노을이 지는 아스키 아트 페이지다. 롤링페이퍼, 방명록, 타자연습 산성비와 비슷하다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.0/dist/galmuri.css">
@@ -46,7 +59,7 @@ main>.say{position:absolute;left:0;top:0;margin:0;max-width:min(210px,56vw);padd
 </style>
 <main>
 <canvas id="scene" aria-hidden="true"></canvas>
-<header><h1 class="px">눈 대신 한 마디</h1><div><button id="peek" type="button">설날 미리 보기</button><button id="open" type="button">소원나무</button></div></header>
+<header><h1 class="px">2027 새해 소원 빌기</h1><div><button id="peek" type="button">설날 미리 보기</button><button id="open" type="button">소원나무</button><button id="ask" type="button" aria-label="도움말 다시 보기"><svg width="22.5" height="21" viewBox="0 0 15 14" aria-hidden="true"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM13 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM1 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1z"/></svg></button></div></header>
 <div id="sign"><span class="vh">HAPPY NEW YEAR 글자 간판. 한 마디가 올라오거나 시간이 지날수록 채워지고 1월 1일 0시에 완성됩니다.</span><div id="count"><p id="dday" class="px">새해까지</p><p id="sub"></p></div></div>
 <div id="air"></div><div id="strip"><button id="go" type="button">눈사람 만들러 가기</button><p id="tip">← 끌어서 돌려 보기 →</p><button id="zoom" type="button" hidden>멀리 보기</button></div><button id="home" type="button" aria-label="제자리로" hidden>↺ <u>제자리로</u></button>
 <style>
@@ -542,12 +555,23 @@ $('gback').onclick=()=>gv.close();$('glist').onclick=()=>{list();$('dlg').showMo
 // 1월 1일 하루 종일 쏘는 글자 불꽃놀이 (12월 31일 '새해 미리 보기' 때도 보인다)
 const shells=[],sparks=[],FIRE=['#ffd36b','#ff6b5a','#6cb6ff','#7be0a0','#ff9ad0','#f4f8ff'];let nextShot=0;
 const party=n=>n>=NY&&n<JAN2||n<NY&&peek>n;
-function shoot(delay=0){const y0=$('sign').offsetTop+$('sign').offsetHeight*.6;shells.push({x:W*(.08+R()*.84),y:G,to:y0+R()*(G*.62-y0),wait:delay,col:FIRE[R()*FIRE.length|0],kind:R()*4|0})}
+// kind 0~3 둥근 불꽃, 4 하트, 5 복주머니, 6 양 얼굴. 모양 불꽃은 가끔 터진다
+function shoot(delay=0,kind=(k=>k<.12?4:k<.22?5:k<.31?6:R()*4|0)(R())){// 모양 불꽃은 지붕이나 트리에 가리지 않는 하늘에서 터뜨린다
+  const shape=kind>3,y0=$('sign').offsetTop+$('sign').offsetHeight*.6;shells.push({x:W*(kind===6?(W<500?.3+R()*.16:.57):shape?(W<500?.2+R()*.32:[.09,.55,.55,.92][R()*4|0]+R()*.02-.01):.08+R()*.84),y:G,to:shape?$('sign').offsetTop+$('sign').offsetHeight+(kind===6?11*ch:W<500?58:76)+R()*(W<500?40:16):y0+R()*(G*.62-y0),wait:delay,col:kind===4?['#ff6f9f','#ff5a5a','#ff9ad0'][R()*3|0]:kind===5?['#ff5148','#ff5148','#6cb6ff','#ff8ac8'][R()*4|0]:kind===6?'#fff6e0':FIRE[R()*FIRE.length|0],kind})}
 const twinks=[];
 function glitter(n){if(!calm)for(let i=0;i<n&&signs.length;i++){const o=signs[R()*signs.length|0];twinks.push({x:o.x+cw/2,y:o.y+ch/2,t:-R()*1.2,k:R()*4|0})}}
 function shine(dt){if(party(Date.now())&&R()<dt*16)glitter(1);for(let i=twinks.length-1;i>=0;i--){const o=twinks[i];o.t+=dt/.8;if(o.t>=1){twinks.splice(i,1);continue}if(o.t<0)continue;const v=Math.sin(o.t*Math.PI);c.globalCompositeOperation='lighter';glow(c,[0,3,4,0][o.k],o.x,o.y,10+22*v,.75*v);c.globalCompositeOperation='source-over';c.globalAlpha=v;c.fillStyle='#fff';c.fillText(v>.6?'*':'+',o.x,o.y);c.globalAlpha=1}}
-function volley(){if(!calm)for(let i=0;i<9;i++)shoot(1.5+i*.22)}
-function boom(o){const n=o.kind===1?34:54,size=(W<500?62:96)*(.8+R()*.5),two=FIRE[R()*FIRE.length|0];
+function volley(){if(!calm)for(let i=0;i<9;i++)shoot(1.5+i*.22,i===3?4:i===5?5:i===7?6:undefined)}
+// 하트와 복주머니의 점 [x, y, 색]. 크기 1 기준이고 위쪽이 음수
+const HEART=[1,.6].flatMap(k=>Array.from({length:k===1?44:22},(_,i,a,t=i/(k===1?44:22)*Math.PI*2)=>[k*Math.sin(t)**3,-k*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16]));
+const POUCH=[...Array.from({length:40},(_,i,a,t=(-62+304*i/39)*Math.PI/180)=>[.86*Math.cos(t),.3+.66*Math.sin(t)]),...Array.from({length:9},(_,i)=>[-.42+.105*i,-.3,'#ffd36b']),...Array.from({length:9},(_,i)=>[-.36+.09*i,-.42,'#ffd36b']),...Array.from({length:13},(_,i)=>[-.6+.1*i,-.84+(i%4===2?.16:i%2?.08:0)]),...[-1,1].flatMap(k=>[0,1,2].map(i=>[k*(.42+.07*i),-.52-.12*i]))];
+// 양 얼굴을 불꽃 점으로 그린 밑그림. W 털, F 얼굴, E 귀, P 볼
+const YANG='..................WWWWWWW................../...........WWWW..WW.....WW..WWWW.........../.........WWW..WWWW.......WWWW..WWW........./........WW......W.........W......WW......../......WWW.........................WWW....../.....WW.............................WW...../.....W...............................W...../....WWW.............................WWW..../...WW.................................WW.../...W.....W.....W.....W.....W.....W.....W.../...EEEE..FWWWWW.WWWWW.WWWWW.WWWWWF..EEEE.../.EEE..EE.F.......................F.EE..EEE./EE.....E.F.......................F.E.....EE/E....EEE.F.......................F.EEE....E/EEEEEE...FPPP.................PPPF...EEEEEE/...WW....FF.....................FF....WW.../....WWWW..FF...................FF..WWWW..../......W.WW.FFFF.............FFFF.WW.W....../........WW....FFFFFFFFFFFFFFF....WW......../..........WWWW...WW.....WW...WWWW........../............WWWWWW.WWWWW.WWWWWW............'.split('/').flatMap((l,y)=>[...l].flatMap((k,x)=>k==='.'?[]:[[x-21,y-10,{W:'#fff6e0',F:'#ffc08f',E:'#f0a060',P:'#ff7fa8'}[k]]]));
+// 터질 때마다 살짝 기울이고(tilt) 옆으로도 조금 돌린다(yaw)
+function draw(o){const tilt=(R()*2-1)*.32,yaw=(R()*2-1)*.7,C=Math.cos(tilt),S=Math.sin(tilt),wide=Math.cos(yaw),turn=(x,y,front=0)=>{const X=x*wide+front*Math.sin(yaw);return[X*C-y*S,X*S+y*C]};
+  if(o.kind===6){const x0=(Math.floor(o.x/cw)+.5)*cw,y0=(Math.floor(o.y/ch)+.5)*ch,add=(x,y,col,g,z)=>{const[dx,dy]=turn(x*cw,y*ch,z||col==='#ffc08f'||col==='#ff7fa8'?cw*4:0);sparks.push({x:x0,y:y0,x0,y0,dx,dy,tilt,g,z:z*ch,age:0,life:2.7*(z?1:.94+R()*.12),col})};for(const[x,y,col]of YANG)add(x,y,col,'',0);for(const k of[-1,1])add(k*6,2.3,'#ffffff','o',2);add(0,4.5,'#ffb0c4','ω',1.7);return}const size=W<500?62:98,add=(x,y,col,say)=>{const[X,Y]=turn(x,y,say?.16:0);sparks.push({x:o.x,y:o.y,vx:X*size*2.1,vy:Y*size*2.1,age:0,life:say?2.5:2.5*(.92+R()*.16),fall:9,col,say,tilt})};
+  for(const[x,y,col]of o.kind===4?HEART:POUCH)add(x,y,col||o.col);if(o.kind===5)add(0,.3,'#ffe9a6',size*.62)}
+function boom(o){if(o.kind>3)return draw(o);const n=o.kind===1?34:54,size=(W<500?62:96)*(.8+R()*.5),two=FIRE[R()*FIRE.length|0];
   for(let i=0;i<n;i++){const t=i/n*Math.PI*2+R()*.08,v=size*(o.kind===1?1:o.kind===2?.55+.45*(i%2):Math.sqrt(R())*1.1);
     sparks.push({x:o.x,y:o.y,vx:Math.cos(t)*v*1.9,vy:Math.sin(t)*v*1.9,age:0,life:(o.kind===3?2.6:1.7)*(.75+R()*.4),fall:o.kind===3?52:26,col:o.kind===2&&i%2?two:o.col})}}
 function fireworks(dt,t){
@@ -557,7 +581,9 @@ function fireworks(dt,t){
     c.fillStyle=o.col;['^','|',':','.'].forEach((g,i)=>{c.globalAlpha=1-i*.25;put(g,o.x,o.y+i*ch)});
     if(o.y<=o.to){shells.splice(shells.indexOf(o),1);boom(o)}}
   for(let i=sparks.length-1;i>=0;i--){const o=sparks[i];o.age+=dt;const q=o.age/o.life;if(q>=1){sparks.splice(i,1);continue}
+    if(o.x0){const e=Math.min(1,1.01-Math.exp(-5.5*o.age));c.fillStyle=q<.08?'#ffffff':o.col;c.globalAlpha=Math.min(1,(1-q)*2.2)*(q>.6&&R()<.25?.4:1);if(o.z){c.save();c.font=`800 ${o.z*e}px 'JetBrains Mono',Galmuri11,monospace`;c.globalAlpha=Math.min(1,(1-q)*2.2);c.translate(o.x0+o.dx*e,o.y0+o.dy*e);c.rotate(o.tilt);c.fillText(o.g,0,0);c.restore();continue}put(q<.22?'@':q<.55?'*':q<.8?'+':'.',o.x0+o.dx*e+.01,o.y0+o.dy*e+.01);continue}
     const d=Math.exp(-2.1*dt);o.vx*=d;o.vy=o.vy*d+o.fall*dt;const bx=o.x-o.vx*.09,by=o.y-o.vy*.09;o.x+=o.vx*dt;o.y+=o.vy*dt;
+    if(o.say){c.save();c.font=`${Math.round(o.say)}px Galmuri11,monospace`;c.fillStyle=o.col;c.globalAlpha=Math.min(1,q*6)*Math.min(1,(1-q)*2);c.translate(o.x,o.y);c.rotate(o.tilt);c.fillText('복',0,0);c.restore();continue}
     c.fillStyle=q<.12?'#ffffff':o.col;c.globalAlpha=(1-q)*.4;put('.',bx,by);c.globalAlpha=Math.min(1,(1-q)*1.5)*(q>.6&&R()<.3?.35:1);put(q<.25?'@':q<.5?'*':q<.78?'+':'.',o.x,o.y)}
   c.globalAlpha=1}
 function lightUp(t){ // 빛 번짐과 복주머니의 '복'
@@ -614,4 +640,56 @@ connect().catch(()=>note('연결하지 못했어요. 새로고침해 주세요.'
 const live=window.claude?.hot;live?.snapshot(()=>({t:$('msg').value,to:document.querySelector('[name=to]:checked').value}));
 live?.ready?.(d=>{if(d?.t){$('msg').value=d.t;$('msg').oninput()}if(TO[d?.to])$('to-'+d.to).checked=true});
 }
-</script></body></html>
+</script><!-- 도움말 -->
+<style>
+@media(max-width:340px){h1{font-size:13px}header button{font-size:11px;padding:0 4px}}
+#help{position:fixed;inset:0;margin:auto;width:min(348px,calc(100vw - 32px));height:max-content;max-height:calc(100dvh - 24px);overflow:hidden auto;padding:0;border:1px solid #ffe9b0;background:#000;color:#eaf6ff}
+#help::backdrop{background:#000000a6}
+#help canvas{position:static;display:block;width:100%;height:auto;pointer-events:none}
+#help{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#help .in{padding:18px 20px 14px}
+#help h2{outline:0;margin:0 0 8px;font-size:20px;font-weight:400;color:#ffe9b0}
+#help p{margin:0;min-height:72px;font-size:16px;line-height:1.5;word-break:keep-all;color:#eaf6ff}
+#help .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}
+#help .nav{grid-template-columns:96px 1fr 96px}#help .dots{justify-self:center;display:flex;gap:8px}#help .dots i{width:7px;height:7px;background:#3d5568}#help .dots i.on{background:#ffe9b0}
+#help svg,#ask svg{display:block;fill:currentColor;shape-rendering:crispEdges}
+#skip{justify-self:start;padding:0;font-size:14px;color:#9fc3da;text-decoration:underline;text-underline-offset:5px;white-space:nowrap}#skip:hover{color:#ffe9b0}
+#next{justify-self:end;padding:0 14px;border:1px solid #ffe9b0;color:#ffe9b0;white-space:nowrap}#next:hover{background:#ffe9b0;color:#000}
+#help.last .nav{grid-template-columns:auto 1fr auto}#help.last #skip{display:none}#help.last .dots{grid-column:1;margin-left:2px}#help.last #next{grid-column:3}
+@keyframes sheet{from{transform:translateY(100%)}}@keyframes pop{from{transform:translateY(14px);opacity:0}}@keyframes dim{from{opacity:0}}
+#help[open]{animation:pop .28s cubic-bezier(.2,.8,.3,1)}#help::backdrop{animation:dim .28s}
+@media(max-width:500px){#help{inset:auto 0 0;margin:0;width:100%;max-width:none;border-width:1px 0 0}#help[open]{animation-name:sheet}#help .in{padding-bottom:max(18px,env(safe-area-inset-bottom))}#help canvas{max-height:36dvh;object-fit:contain}}
+header #ask{display:inline-grid;place-items:center;width:40px;padding:0;vertical-align:middle;color:#ffe9b0}#ask:hover{color:#fff}@media(max-width:500px){header #ask{width:32px;margin-right:-7px}}
+</style>
+<dialog id="help" aria-labelledby="ht"><canvas id="hc" width="692" height="380" aria-hidden="true"></canvas><div class="in"><h2 id="ht" class="px" tabindex="-1"></h2><p id="hp"></p><div class="nav"><button id="skip" type="button">건너뛰기</button><span class="dots" aria-hidden="true"></span><button id="next" type="button" class="px">다음</button></div></div></dialog>
+<script>
+(()=>{const $=i=>document.getElementById(i),C=$('hc'),c=C.getContext('2d'),w=346,h=190,cw=5.4,ch=6.8,T=Math.PI*2;
+const rn=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+const F={H:'10001100011111110001 10001'.replace(' ',''),A:'0111010001111111000110001',P:'1111010001111101000010000',Y:'1000101010001000010000100',2:'1111000001011101000011111',0:'0111010001100011000101110',7:'1111100010001000100001000'};
+// 그림을 그린 뒤 칸마다 색을 읽어 글자로 바꾼다
+function ascii(draw){const k=document.createElement('canvas');k.width=w;k.height=h;const b=k.getContext('2d',{willReadFrequently:true});draw(b);const D=b.getImageData(0,0,w,h).data;c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';
+  for(let y=0;(y+1)*ch<h;y++)for(let x=0;(x+1)*cw<w;x++){const o=((Math.floor((y+.5)*ch))*w+Math.floor((x+.5)*cw))*4;if(D[o+3]<110)continue;const l=(D[o]+D[o+1]+D[o+2])/765;c.fillStyle=`rgb(${D[o]},${D[o+1]},${D[o+2]})`;if(l<.1)continue;c.fillText('.*+=%&#@'[Math.min(7,Math.floor(2+l*5+rn(x*7+y*31)*1.6))],(x+.5)*cw,(y+.5)*ch)}}
+const word=(s,x,y,col)=>{[...s].forEach((g,i)=>[...F[g]].forEach((v,j)=>{if(v==='1'){c.fillStyle=typeof col==='function'?col(i,j):col;c.fillText('#@&@'[rn(i*9+j)*4|0],(x+i*6+j%5+.5)*cw,(y+(j/5|0)+.5)*ch)}}))};
+const el=(b,x,y,a,q,col)=>{b.fillStyle=col;b.beginPath();b.ellipse(x,y,a,q,0,0,T);b.fill()},ball=(b,x,y,r)=>{const g=b.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r*1.05);g.addColorStop(0,'#fff');g.addColorStop(.6,'#e2effb');g.addColorStop(1,'#7f9fb8');el(b,x,y,r,r,g)};
+const snow=n=>{for(let i=0;i<n;i++){c.fillStyle=i%3?'#4f6f86':'#a9cbe0';c.fillText('.*o+'[i%4],rn(i+4)*w,rn(i+77)*(h-22))}},floor=b=>{for(let x=0;x<w;x+=2){b.fillStyle='#9db8cb';b.fillRect(x,h-20.4,2,6.8);b.fillStyle='#4a6377';b.fillRect(x,h-13.6,2,14)}},glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+const tree=(b,x,y,H,W,lit)=>{b.fillStyle='#8a5a34';b.fillRect(x-H*.05,y-H*.14,H*.1,H*.14);for(let i=0;i<4;i++){const t=y-H*(.12+i*.2),q=W*(1-i*.21);b.fillStyle=['#2f8f52','#37a35d','#3fb469','#4bc678'][i];b.beginPath();b.moveTo(x-q/2,t);b.lineTo(x+q/2,t);b.lineTo(x,t-H*.36);b.fill()}for(let i=0;i<lit;i++){const v=.1+.8*rn(i+31),q=W*.42*v;el(b,x+(rn(i+9)*2-1)*q,y-H*(.95-.8*v),3.3,3.3,['#ff5a4d','#ffd84d','#6fb0ff','#ffe9b0','#ff8ad0'][i%5])}};
+const NY=Date.UTC(2026,11,31,15),D=$('help'),KEY='wish-help';
+const cards=()=>[['소원 뿌리기','소원을 적어 뿌리면 눈처럼 내려와요.',()=>{snow(46);ascii(floor);c.textAlign='center';[['ㅅ#ㅎ &ㅂ* ㅁ%ㅇ ㅂ$+',26,96,'#5f8299',12],['새해 $ㅗㄱ ㅁ%이 ㅂ#ㅇ!',72,236,'#a9cbe0',12],['새해 복 많이 받아!',124,166,'#fff',22]].forEach(([t,y,x,k,z])=>{c.font=z+'px Galmuri11,monospace';c.fillStyle=k;c.fillText(t,x,y)})}],
+['장식과 불 켜기','소원이 모일수록 장식이 늘고, 창문과 글자에 불이 켜져요. 많이 뿌리면 복주머니도 생겨요.',()=>{snow(22);glow(178,72,70,'#ffd97a44');ascii(b=>{floor(b);b.fillStyle='#7c93a6';b.beginPath();b.moveTo(8,112);b.quadraticCurveTo(26,106,34,84);b.lineTo(104,84);b.quadraticCurveTo(112,106,130,112);b.fill();b.fillStyle='#eaf6ff';b.fillRect(32,80,74,6);b.fillRect(8,109,122,6);b.fillStyle='#a8492f';b.fillRect(20,116,98,58);for(let i=0;i<3;i++){b.fillStyle=i<2?'#ffe27a':'#5a3a2c';b.fillRect(27+i*30,126,23,36)}tree(b,182,176,122,92,34);el(b,182,52,8,8,'#fff3b0');el(b,286,150,31,25,'#d8343f');b.fillStyle='#d8343f';b.fillRect(270,112,32,16);b.fillStyle='#ffd84d';b.fillRect(266,124,40,6)});c.font='26px Galmuri11,monospace';c.fillStyle='#000';c.fillRect(272,137,28,27);c.fillStyle='#ffe9b0';c.fillText('복',286,151);c.font='800 8.6px "JetBrains Mono",monospace';word('HAPPY',17,1,(i,j)=>i<3||rn(i*7+j)>.6?'#ffe08a':'#5d6b78')}],
+['소원나무','모두의 소원이 나무에 걸려 있어요. 눌러서 읽어 보세요.',()=>{ascii(b=>{floor(b);b.fillStyle='#8a5a34';b.fillRect(163,110,20,66);for(let i=0;i<30;i++)el(b,173+(rn(i)*2-1)*118,66+(rn(i+50)*2-1)*42,26,19,['#2f8f52','#287a46','#37a35d'][i%3])});[['건강하자',58,42,-3],['바다 가기',140,30,2],['고마웠어',228,38,-2],['많이 웃기',98,94,3],['새해 복!',186,88,-2],['잘 부탁해',270,92,3]].forEach(([t,x,y,r])=>{c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.fillStyle='#f3ecd2';c.beginPath();c.moveTo(-27,-19);c.lineTo(27,-19);c.lineTo(34,-12);c.lineTo(34,19);c.lineTo(-34,19);c.lineTo(-34,-12);c.fill();c.fillStyle='#6b4a22';c.beginPath();c.arc(0,-13,2.4,0,T);c.fill();c.font='12px Galmuri11,monospace';c.fillStyle='#22201a';c.fillText(t,0,5);c.restore()})}],
+['눈사람 만들기','눈덩이를 굴려 두 개를 합치면 눈사람이 돼요.',()=>{snow(26);ascii(b=>{floor(b);ball(b,48,146,29);ball(b,128,152,22);const x=262,y=134;b.strokeStyle='#c27a45';b.lineWidth=6;for(const s of[-1,1]){b.beginPath();b.moveTo(x+s*34,y-4);b.lineTo(x+s*66,y-26);b.stroke()}ball(b,x,y,42);for(let i=0;i<9;i++){const a=i/9*T;el(b,x+Math.cos(a)*27,y-66+Math.sin(a)*25,13,12,'#f1dfb4')}el(b,x,y-62,23,22,'#fff');el(b,x,y-59,17,16,'#fff');el(b,x-40,y-66,10,7,'#e2b877');el(b,x+40,y-66,10,7,'#e2b877');el(b,x-10,y-65,4.5,6,'#080808');el(b,x+10,y-65,4.5,6,'#080808');el(b,x,y-55,5,4,'#ff8f5a');b.fillStyle='#e8439a';b.fillRect(x-27,y-42,54,11);b.fillRect(x+8,y-34,11,28)});c.font='24px Galmuri11,monospace';c.fillStyle='#ffe9b0';c.fillText('+',90,146);c.fillText('→',176,146)}],
+['카운트다운',''+(Date.now()<NY?'자정이 되면 불꽃놀이가 시작돼요.':Date.now()<NY+864e5?'새해예요! 오늘 하루 종일 불꽃놀이가 이어져요.':'설날까지 남은 시간을 알려 줘요.'),()=>{snow(16);[[70,62,46,'#ff7a6b'],[276,56,50,'#7fb8ff'],[176,46,34,'#ffd84d'],[318,134,22,'#8fe6a8'],[226,24,18,'#ff9ad8'],[30,140,22,'#ffe9b0']].forEach(([x,y,r,k],n)=>{glow(x,y,r*1.2,k+'33');for(let q=1;q<=4;q++){const m=5+q*4;for(let i=0;i<m;i++){const a=i/m*T+q*.3;c.globalAlpha=.35+q*.16;c.fillStyle=k;c.fillText('.+*#'[q-1],x+Math.cos(a)*r*q/4,y+Math.sin(a)*r*q/4)}}c.globalAlpha=1});c.font='800 8.6px "JetBrains Mono",monospace';c.fillStyle='#000';c.fillRect(19*cw,14*ch,26*cw,8*ch);glow(173,125,80,'#ffd97a33');word('2027',20.5,15.5,'#ffe08a');ascii(floor)}]];
+let n=0;const show=i=>{n=i;const[t,p,d]=cards()[i];c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,w,h);c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';d();$('ht').textContent=t;$('hp').textContent=p;D.classList.toggle('last',i===4);$('next').textContent=i===4?'확인했어요':'다음';document.querySelector('#help .dots').innerHTML=cards().map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')};
+// '확인했어요'나 '건너뛰기'를 누르면 이 브라우저에서는 다시 저절로 뜨지 않는다
+const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},done=()=>{try{localStorage.setItem(KEY,'1')}catch{}D.close()};
+const near=()=>{const t=Date.now()-NY;return t>-6e4&&t<9e4};let own=false;
+async function openHelp(auto){try{await Promise.race([document.fonts.load('12px Galmuri11','복'),new Promise(r=>setTimeout(r,1500))])}catch{}if(D.open||auto&&(near()||document.querySelector('dialog[open]')))return;own=auto;show(0);D.showModal();$('ht').focus({preventScroll:true})}
+$('next').onclick=()=>n<4?show(n+1):done();$('skip').onclick=done;$('ask').onclick=()=>openHelp(false);
+let sx=null;D.onpointerdown=e=>{sx=[e.clientX,e.clientY]};D.onpointerup=e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1],q=D.getBoundingClientRect();if(e.target===D&&Math.hypot(x,y)<8&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))D.close();else if(Math.abs(x)>44&&Math.abs(x)>Math.abs(y)*1.5)show(Math.max(0,Math.min(4,n+(x<0?1:-1))));sx=null};
+D.addEventListener('keydown',e=>{const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(4,n+k)))}});
+// 저절로 뜬 도움말이 자정 카운트다운을 가리지 않게 한다
+setInterval(()=>{if(D.open&&own&&near())D.close()},1000);
+if(!seen()&&location.hash!=='#manage')setTimeout(()=>openHelp(true),900);
+})()
+</script>
+</body></html>
