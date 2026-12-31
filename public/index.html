@@ -442,10 +442,18 @@ function calcScene(){const q0=zz(),zm=1-(1-far())*q0,by=stage.base+(hz+ch*.6-sta
   drawField(buf);const own=(x,y)=>buf.get(Math.floor(y/ch)*nx+Math.floor(x/cw))?.[4];luck=luck.filter(o=>own(o.x,o.y)===o.id&&own(o.x-o.r*.4,o.y)===o.id&&own(o.x+o.r*.4,o.y)===o.id);
   const lamps=[];for(const[x,h]of[[-136,.06],[136,.4]])for(const z of[80,-80]){const X=x*stage.s,Z=z*stage.s,gx=ha.x+(X*C-Z*S)*ha.k,gy=ha.y-70*stage.s*ha.k;if(h<lv&&X*S+Z*C>0&&own(gx,gy)==='house')lamps.push([gx,gy])}
   return shown={buf,spots:spots.filter(o=>own(o[1],o[2])==='tree'),lamps}}
+// 글자 도장: 글자 모양을 처음 한 번만 그려 농도로 외워 두고, 칸마다 그 모양에 그때그때의 색을 채워 한 번에 붙인다
+const ink={map:new Map(),key:'',k:mk()};
+function inkUp(){const w=tcv.width,h=tcv.height,key=[w,h,nx,ny,cw,ch,dpr].join();if(ink.key===key)return;Object.assign(ink,{key,w,h,gw:Math.ceil(cw*dpr)+1,gh:Math.ceil(ch*dpr)+1,xs:Array.from({length:nx+1},(_,i)=>Math.round(i*cw*dpr)),ys:Array.from({length:ny+1},(_,i)=>Math.round(i*ch*dpr))});
+  ink.d=tq.createImageData(w,h);ink.px=new Int32Array(ink.d.data.buffer);ink.map.clear();ink.k.width=ink.gw;ink.k.height=ink.gh}
+function glyphAt(g){let A=ink.map.get(g);if(!A){const{gw,gh}=ink,q=ink.k.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,gw,gh);q.setTransform(dpr,0,0,dpr,0,0);setup(q);q.fillStyle='#fff';q.fillText(g,cw/2,ch/2);const D=q.getImageData(0,0,gw,gh).data;A=new Float32Array(gw*gh);for(let i=0;i<A.length;i++)A[i]=D[i*4+3]/255;ink.map.set(g,A)}return A}
+document.fonts?.addEventListener?.('loadingdone',()=>{ink.key=''});
 function drawTree(){tq.clearRect(0,0,W,H);setup(tq);const{buf,spots}=calcScene();
-  tq.fillStyle='#000';for(const i of buf.keys())tq.fillRect(i%nx*cw-.3,Math.floor(i/nx)*ch-.3,cw+.6,ch+.6);
-  for(const[i,v]of buf){const x=(i%nx+.5)*cw,y=(Math.floor(i/nx)+.5)*ch,heat=hot.get(i)||0;tq.globalAlpha=1-heat*.9;tq.fillStyle=css(v);tq.fillText(v[3]||ramp1(v,i),x,y);
-    if(heat>0){tq.globalAlpha=heat;tq.fillStyle='#fff';tq.fillText(NOISE[R()*NOISE.length|0],x,y)}}
+  inkUp();const{px,w:PW,h:PH,gw,gh,xs,ys}=ink,warm=[];px.fill(0);let y0=PH,y1=0;
+  for(const[i,v]of buf){const gx=i%nx,gy=i/nx|0,ht=hot.size&&hot.get(i)||0,m=1-ht*.9,A=glyphAt(v[3]||ramp1(v,i)),r=Math.min(255,Math.max(0,v[0]*1.22+8))*m,g=Math.min(255,Math.max(0,v[1]*1.22+8))*m,b=Math.min(255,Math.max(0,v[2]*1.22+8))*m,X0=xs[gx],X1=Math.min(PW,xs[gx+1]),Y0=ys[gy],Y1=Math.min(PH,ys[gy+1]);if(ht>0)warm.push(i,ht);if(Y0<y0)y0=Y0;if(Y1>y1)y1=Y1;
+    for(let y=Y0,ay=0;y<Y1;y++,ay++)for(let x=X0,o=y*PW+X0,q=ay*gw;x<X1;x++,o++,q++){const k=A[q];px[o]=k?-16777216|b*k<<16|(g*k&255)<<8|r*k&255:-16777216}}
+  if(y1>y0)tq.putImageData(ink.d,0,0,0,y0,PW,y1-y0);
+  tq.fillStyle='#fff';for(let j=0;j<warm.length;j+=2){tq.globalAlpha=warm[j+1];tq.fillText(NOISE[R()*NOISE.length|0],(warm[j]%nx+.5)*cw,(Math.floor(warm[j]/nx)+.5)*ch)}
   tq.globalAlpha=1;tq.globalCompositeOperation='lighter';for(const[k,x,y,al]of spots)glow(tq,k,x,y,(W<500?11:15)*(1-.5*zz()),Math.max(0,al)*dusky()**1.5);tq.globalCompositeOperation='source-over'}
 
 const smooth=v=>{v=cl(v);return v*v*(3-2*v)};
