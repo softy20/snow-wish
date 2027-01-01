@@ -30,6 +30,7 @@ button{cursor:pointer;min-height:44px;border:0;background:none}
 [hidden]{display:none!important}
 .px{font-family:Galmuri11,"IBM Plex Sans KR",monospace}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#msg{touch-action:pan-y}
 </style></head><body>
 <style>
 main{position:relative;height:100%;min-height:600px;display:flex;flex-direction:column;overflow:hidden}
@@ -762,12 +763,17 @@ function frame(ms){if($('grove').open){prev=ms;requestAnimationFrame(frame);retu
   for(const f of snow){f.y+=f.v*dt;if(f.y>G+8){f.y=-6;f.x=R()*W}}
   if(intro>1.6&&!field.on)moveFlakes(dt,ms);paint(dt,ms/1000);requestAnimationFrame(frame)}
 
+/* ---------- 긴 글은 입력칸을 좌우로 끌어서 가려진 앞뒤를 본다 ---------- */
+{const q=$('msg');let g=null;q.addEventListener('touchstart',e=>{const t=e.touches[0];g=e.touches.length===1&&q.scrollWidth>q.clientWidth?{x:t.clientX,y:t.clientY,s:q.scrollLeft,on:false}:null},{passive:true});
+  q.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;if(!g.on){if(Math.hypot(dx,dy)<7)return;if(Math.abs(dx)<Math.abs(dy)){g=null;return}g.on=true}if(e.cancelable)e.preventDefault();q.scrollLeft=g.s-dx},{passive:false});
+  for(const k of['touchend','touchcancel'])q.addEventListener(k,e=>{if(g?.on&&e.cancelable)e.preventDefault();g=null},{passive:false})}
+
 /* ---------- 전체 화면: 브라우저는 누르기 전에는 허락하지 않는다. 그래서 휴대폰에서는 처음 누르는 순간 켠다 ---------- */
 {const el=document.documentElement,b=$('full'),can=!!(el.requestFullscreen&&document.fullscreenEnabled),on=()=>el.requestFullscreen({navigationUI:'hide'});
   b.hidden=!can;b.onclick=()=>document.fullscreenElement?document.exitFullscreen():on().catch(()=>{b.hidden=true;note('이 앱에서는 전체 화면을 쓸 수 없어요.')});
   document.addEventListener('fullscreenchange',()=>b.setAttribute('aria-label',document.fullscreenElement?'전체 화면 끄기':'전체 화면'));
   // 글을 쓰거나 공유하려고 누른 것이면 건너뛰고 다음 번에 켠다. 한 번 켠 뒤에는 직접 끄면 다시 켜지 않는다
-  if(can&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',function first(e){if(e.target.closest('#full,form,#gact,#pic,#sure,a'))return;document.removeEventListener('click',first,true);if(!document.fullscreenElement)on().catch(()=>{})},true)}
+  if(can&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',function first(e){if(e.target.closest('#full,form,#gact,#pic,#sure,a'))return;document.removeEventListener('click',first,true);if(!document.fullscreenElement)on().catch(()=>{})},true);}
 
 clock();setInterval(clock,1000);
 lv=level(Date.now());sl=signLevel(Date.now());trim(9);layout();
@@ -790,17 +796,17 @@ header:not(#grove header)>div{display:flex;align-items:center}#full{padding:0 6p
 #help h2{outline:0;margin:0 0 8px;font-size:20px;font-weight:400;color:#ffe9b0}
 #help p{margin:0;min-height:72px;font-size:16px;line-height:1.5;word-break:keep-all;color:#eaf6ff}
 #help .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}
-#help .nav{grid-template-columns:96px 1fr 96px}#help .dots{justify-self:center;display:flex;gap:8px}#help .dots i{width:7px;height:7px;background:#3d5568}#help .dots i.on{background:#ffe9b0}
+#help .nav{grid-template-columns:auto 1fr auto}#help .go{display:flex;gap:8px;justify-self:end}#prev{padding:0 14px;border:1px solid #4a6377;color:#9fc3da;white-space:nowrap}#prev:hover{border-color:#ffe9b0;color:#ffe9b0}#help.first #prev{visibility:hidden}#help .dots{justify-self:center;display:flex;gap:8px}#help .dots i{width:7px;height:7px;background:#3d5568}#help .dots i.on{background:#ffe9b0}
 #help svg,#ask svg{display:block;fill:currentColor;shape-rendering:crispEdges}
 #skip{justify-self:start;padding:0;font-size:14px;color:#9fc3da;text-decoration:underline;text-underline-offset:5px;white-space:nowrap}#skip:hover{color:#ffe9b0}
 #next{justify-self:end;padding:0 14px;border:1px solid #ffe9b0;color:#ffe9b0;white-space:nowrap}#next:hover{background:#ffe9b0;color:#000}
-#help.last .nav{grid-template-columns:auto 1fr auto}#help.last #skip{display:none}#help.last .dots{grid-column:1;margin-left:2px}#help.last #next{grid-column:3}
+#help.last .nav{grid-template-columns:auto 1fr auto}#help.last #skip{display:none}#help.last .dots{grid-column:1;margin-left:2px}#help.last .go{grid-column:3}
 @keyframes sheet{from{transform:translateY(100%)}}@keyframes pop{from{transform:translateY(14px);opacity:0}}@keyframes dim{from{opacity:0}}
 #help[open]{animation:pop .28s cubic-bezier(.2,.8,.3,1)}#help::backdrop{animation:dim .28s}
 @media(max-width:500px){#help{inset:auto 0 0;margin:0;width:100%;max-width:none;border-width:1px 0 0}#help[open]{animation-name:sheet}#help .in{padding-bottom:max(18px,env(safe-area-inset-bottom))}#help canvas{max-height:36dvh;object-fit:contain}}
 header #ask{display:inline-grid;place-items:center;width:40px;padding:0;vertical-align:middle;color:#ffe9b0}#ask:hover{color:#fff}@media(max-width:500px){header #ask{width:32px;margin-right:-7px}}
 </style>
-<dialog id="help" aria-labelledby="ht"><canvas id="hc" width="692" height="380" aria-hidden="true"></canvas><div class="in"><h2 id="ht" class="px" tabindex="-1"></h2><p id="hp"></p><div class="nav"><button id="skip" type="button">건너뛰기</button><span class="dots" aria-hidden="true"></span><button id="next" type="button" class="px">다음</button></div></div></dialog>
+<dialog id="help" aria-labelledby="ht"><canvas id="hc" width="692" height="380" aria-hidden="true"></canvas><div class="in"><h2 id="ht" class="px" tabindex="-1"></h2><p id="hp"></p><div class="nav"><button id="skip" type="button">건너뛰기</button><span class="dots" aria-hidden="true"></span><div class="go"><button id="prev" type="button" class="px">이전</button><button id="next" type="button" class="px">다음</button></div></div></div></dialog>
 <script>
 (()=>{const $=i=>document.getElementById(i),C=$('hc'),c=C.getContext('2d'),w=346,h=190,cw=5.4,ch=6.8,T=Math.PI*2;
 const rn=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
@@ -818,12 +824,12 @@ const cards=()=>[['소원 뿌리기','소원을 적어 뿌리면 눈처럼 내�
 ['소원나무','모두의 소원이 나무에 걸려 있어요. 눌러서 읽어 보세요.',()=>{ascii(b=>{floor(b);b.fillStyle='#8a5a34';b.fillRect(163,110,20,66);for(let i=0;i<30;i++)el(b,173+(rn(i)*2-1)*118,66+(rn(i+50)*2-1)*42,26,19,['#2f8f52','#287a46','#37a35d'][i%3])});[['건강하자',58,42,-3],['바다 가기',140,30,2],['고마웠어',228,38,-2],['많이 웃기',98,94,3],['새해 복!',186,88,-2],['잘 부탁해',270,92,3]].forEach(([t,x,y,r])=>{c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.fillStyle='#f3ecd2';c.beginPath();c.moveTo(-27,-19);c.lineTo(27,-19);c.lineTo(34,-12);c.lineTo(34,19);c.lineTo(-34,19);c.lineTo(-34,-12);c.fill();c.fillStyle='#6b4a22';c.beginPath();c.arc(0,-13,2.4,0,T);c.fill();c.font='12px Galmuri11,monospace';c.fillStyle='#22201a';c.fillText(t,0,5);c.restore()})}],
 ['눈사람 만들기','눈덩이를 굴려 두 개를 합치면 눈사람이 돼요.',()=>{snow(26);ascii(b=>{floor(b);ball(b,48,146,29);ball(b,128,152,22);const x=262,y=134;b.strokeStyle='#c27a45';b.lineWidth=6;for(const s of[-1,1]){b.beginPath();b.moveTo(x+s*34,y-4);b.lineTo(x+s*66,y-26);b.stroke()}ball(b,x,y,42);for(let i=0;i<9;i++){const a=i/9*T;el(b,x+Math.cos(a)*27,y-66+Math.sin(a)*25,13,12,'#f1dfb4')}el(b,x,y-62,23,22,'#fff');el(b,x,y-59,17,16,'#fff');el(b,x-40,y-66,10,7,'#e2b877');el(b,x+40,y-66,10,7,'#e2b877');el(b,x-10,y-65,4.5,6,'#080808');el(b,x+10,y-65,4.5,6,'#080808');el(b,x,y-55,5,4,'#ff8f5a');b.fillStyle='#e8439a';b.fillRect(x-27,y-42,54,11);b.fillRect(x+8,y-34,11,28)});c.font='24px Galmuri11,monospace';c.fillStyle='#ffe9b0';c.fillText('+',90,146);c.fillText('→',176,146)}],
 ['카운트다운',''+(Date.now()<NY?'자정이 되면 불꽃놀이가 시작돼요.':Date.now()<NY+864e5?'새해예요! 오늘 하루 종일 불꽃놀이가 이어져요.':'설날까지 남은 시간을 알려 줘요.')+' 하늘을 누르면 노을도 져요.',()=>{snow(16);[[70,62,46,'#ff7a6b'],[276,56,50,'#7fb8ff'],[176,46,34,'#ffd84d'],[318,134,22,'#8fe6a8'],[226,24,18,'#ff9ad8'],[30,140,22,'#ffe9b0']].forEach(([x,y,r,k],n)=>{glow(x,y,r*1.2,k+'33');for(let q=1;q<=4;q++){const m=5+q*4;for(let i=0;i<m;i++){const a=i/m*T+q*.3;c.globalAlpha=.35+q*.16;c.fillStyle=k;c.fillText('.+*#'[q-1],x+Math.cos(a)*r*q/4,y+Math.sin(a)*r*q/4)}}c.globalAlpha=1});c.font='800 8.6px "JetBrains Mono",monospace';c.fillStyle='#000';c.fillRect(19*cw,14*ch,26*cw,8*ch);glow(173,125,80,'#ffd97a33');word('2027',20.5,15.5,'#ffe08a');ascii(floor)}]];
-let n=0;const show=i=>{n=i;const[t,p,d]=cards()[i];c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,w,h);c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';d();$('ht').textContent=t;$('hp').textContent=p;D.classList.toggle('last',i===4);$('next').textContent=i===4?'확인했어요':'다음';document.querySelector('#help .dots').innerHTML=cards().map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')};
+let n=0;const show=i=>{n=i;const[t,p,d]=cards()[i];c.setTransform(2,0,0,2,0,0);c.fillStyle='#000';c.fillRect(0,0,w,h);c.font='800 8.6px "JetBrains Mono",monospace';c.textAlign='center';c.textBaseline='middle';d();$('ht').textContent=t;$('hp').textContent=p;if(!i&&document.activeElement===$('prev'))$('next').focus();D.classList.toggle('first',!i);D.classList.toggle('last',i===4);$('next').textContent=i===4?'확인했어요':'다음';document.querySelector('#help .dots').innerHTML=cards().map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')};
 // '확인했어요'나 '건너뛰기'를 누르면 이 브라우저에서는 다시 저절로 뜨지 않는다
 const FROM=window.__fromPhoto;const seen=()=>{try{return localStorage.getItem(KEY)==='1'}catch{return false}},done=()=>{try{localStorage.setItem(KEY,'1')}catch{}D.close()};
 const near=()=>{const t=Date.now()-NY;return t>-6e4&&t<9e4};let own=false;
 async function openHelp(auto){try{await Promise.race([document.fonts.load('12px Galmuri11','복'),new Promise(r=>setTimeout(r,1500))])}catch{}if(D.open||auto&&(near()||document.querySelector('dialog[open]')))return;own=auto;show(0);D.showModal();$('ht').focus({preventScroll:true})}
-$('next').onclick=()=>n<4?show(n+1):done();$('skip').onclick=done;$('ask').onclick=()=>openHelp(false);
+$('next').onclick=()=>n<4?show(n+1):done();$('prev').onclick=()=>n&&show(n-1);$('skip').onclick=done;$('ask').onclick=()=>openHelp(false);
 let sx=null;D.onpointerdown=e=>{sx=[e.clientX,e.clientY]};D.onpointerup=e=>{if(!sx)return;const x=e.clientX-sx[0],y=e.clientY-sx[1],q=D.getBoundingClientRect();if(e.target===D&&Math.hypot(x,y)<8&&(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom))D.close();else if(Math.abs(x)>44&&Math.abs(x)>Math.abs(y)*1.5)show(Math.max(0,Math.min(4,n+(x<0?1:-1))));sx=null};
 D.addEventListener('keydown',e=>{const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(k){e.preventDefault();e.stopPropagation();show(Math.max(0,Math.min(4,n+k)))}});
 // 저절로 뜬 도움말이 자정 카운트다운을 가리지 않게 한다
