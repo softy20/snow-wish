@@ -773,7 +773,18 @@ function frame(ms){if($('grove').open){prev=ms;requestAnimationFrame(frame);retu
   b.hidden=!can;b.onclick=()=>document.fullscreenElement?document.exitFullscreen():on().catch(()=>{b.hidden=true;note('이 앱에서는 전체 화면을 쓸 수 없어요.')});
   document.addEventListener('fullscreenchange',()=>b.setAttribute('aria-label',document.fullscreenElement?'전체 화면 끄기':'전체 화면'));
   // 글을 쓰거나 공유하려고 누른 것이면 건너뛰고 다음 번에 켠다. 한 번 켠 뒤에는 직접 끄면 다시 켜지 않는다
-  if(can&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',function first(e){if(e.target.closest('#full,form,#gact,#pic,#sure,a'))return;document.removeEventListener('click',first,true);if(!document.fullscreenElement)on().catch(()=>{})},true);}
+  if(can&&matchMedia('(pointer:coarse)').matches)document.addEventListener('click',function first(e){if(e.target.closest('#full,form,#gact,#pic,#sure,a'))return;document.removeEventListener('click',first,true);if(!document.fullscreenElement)on().catch(()=>{})},true);
+  // 전체 화면에서는 키보드가 입력칸을 가려도 화면을 올려 주지 않는 브라우저가 많다(삼성 인터넷, 앱 안 브라우저). 글을 쓰는 동안 직접 위로 올린다. 카카오톡과 인스타그램은 알아서 올려 준다
+  if(can&&matchMedia('(pointer:coarse)').matches&&!/KAKAOTALK|Instagram/i.test(navigator.userAgent)){const M=document.querySelector('main'),q=$('msg'),f=$('f'),vv=window.visualViewport;let up=0,H0=0,low=false,shut=false;
+    const set=d=>{up=Math.round(d);M.style.transform=up?`translateY(${-up}px)`:''},
+      lift=()=>{if(!document.fullscreenElement||document.activeElement!==q){H0=0;low=false;if(up)set(0);return}
+        H0=Math.max(H0,innerHeight);const vh=vv?vv.height*vv.scale:innerHeight;
+        // 키보드를 내렸거나, 브라우저가 화면을 제대로 줄여 준 때는 올리지 않는다
+        if(vh<H0-120){low=true;shut=false}else if(low){low=false;shut=true}
+        if(shut)return set(0);if(innerHeight<H0-120){if(up){set(0);q.scrollIntoView({block:'center'})}return}
+        set(Math.max(0,f.getBoundingClientRect().bottom+up-(vv?.offsetTop||0)-H0*.5))};
+    q.addEventListener('focus',()=>{low=shut=false;lift()});q.addEventListener('blur',()=>setTimeout(lift,60));q.addEventListener('click',()=>{shut=false;if(!up)lift()});
+    vv?.addEventListener('resize',lift);vv?.addEventListener('scroll',lift);addEventListener('resize',lift);document.addEventListener('fullscreenchange',()=>setTimeout(lift,60))}}
 
 clock();setInterval(clock,1000);
 lv=level(Date.now());sl=signLevel(Date.now());trim(9);layout();
